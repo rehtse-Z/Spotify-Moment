@@ -26,6 +26,7 @@ import {
   useMotionControls,
   useOverviewControls,
   useDiagramControls,
+  useResearchQuestionControls,
   useTurningPointControls,
   useStickyNoteControls,
   useContributionLabelControls,
@@ -84,6 +85,7 @@ export function DesignProvider({ children }: { children: ReactNode }) {
   const m = useMotionControls()
   const ov = useOverviewControls()
   const dg = useDiagramControls()
+  const rq = useResearchQuestionControls()
   const tp = useTurningPointControls()
   const sn = useStickyNoteControls()
   const cl = useContributionLabelControls()
@@ -189,6 +191,10 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--figure-divider-color": fd.color,
       "--figure-divider-above": px(fd.spaceAbove),
       "--figure-divider-below": px(fd.spaceBelow),
+      // Research questions (03)
+      "--rq-width": `${rq.questionWidthPercent}%`,
+      "--rq-label-gap": px(rq.labelSpacing),
+      "--rq-gap": px(rq.verticalGap),
       // Turning points (04)
       "--tp-title-size": px(tp.titleSize),
       "--tp-title-weight": tp.titleWeight,

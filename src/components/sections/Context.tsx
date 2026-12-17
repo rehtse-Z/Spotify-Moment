@@ -1,12 +1,9 @@
 import { ResearchDiagram } from "../../diagrams"
 import { context as c } from "../../content"
-import { useLayout } from "../../design/DesignProvider"
-import { Col, CopyBlock, EditorialColumns, Figure, Grid, LabelRow, Section, Text, Who } from "../primitives"
+import { CopyBlock, EditorialColumns, Figure, LabelRow, Section, Text } from "../primitives"
 
 /** 03 — Context & Research Questions. */
 export function Context() {
-  const { cols, textCols } = useLayout()
-  const rest = cols - textCols
   return (
     <Section meta={c.section}>
       <div className="block inquiry">
@@ -35,16 +32,20 @@ export function Context() {
         <ResearchDiagram id={c.framework.diagram} fallback={() => null} />
       </div>
 
-      <div className="block">
-        <LabelRow label={c.secondaryQuestion.label} who={c.secondaryQuestion.who} />
-        <Text value={c.secondaryQuestion.text} className="key-finding" />
-      </div>
+      <EditorialColumns className="block context-personal" ratio={0.5}>
+        <div>
+          <LabelRow label={c.secondaryQuestion.label} who={c.secondaryQuestion.who} />
+          <Text value={c.secondaryQuestion.text} className="key-finding" />
+          <CopyBlock block={c.myAssumption} />
+        </div>
+        {null}
+      </EditorialColumns>
 
-      <EditorialColumns className="block assumptions" ratio={0.6}>
+      <EditorialColumns className="context-team" ratio={0.5}>
         <div>
           <LabelRow label={c.assumptions.label} who={c.assumptions.who} as="h3" />
-          <p className="assumptions__intro">{c.assumptions.intro}</p>
-          <dl className="indexed">
+          <p>{c.assumptions.intro}</p>
+          <dl className="framework-list framework-list--assumptions">
             {c.assumptions.items.map((a) => (
               <div key={a.id}>
                 <dt>
@@ -55,15 +56,10 @@ export function Context() {
             ))}
           </dl>
         </div>
-        {/* No "aside" rule here: the vertical divider was removed (Esther, 2026-12-17). */}
-        <CopyBlock block={c.myAssumption} />
-      </EditorialColumns>
-
-      <Grid className="block">
-        <Col span={textCols}>
+        <div>
           <LabelRow label={c.questions.label} who={c.questions.who} as="h3" />
           <p>{c.questions.intro}</p>
-          <dl className="indexed indexed--large">
+          <dl className="framework-list research-questions">
             {c.questions.items.map((q) => (
               <div key={q.id}>
                 <dt>
@@ -73,11 +69,9 @@ export function Context() {
               </div>
             ))}
           </dl>
-        </Col>
-        <Col span={rest}>
           <Figure id={c.researchBrief} />
-        </Col>
-      </Grid>
+        </div>
+      </EditorialColumns>
     </Section>
   )
 }

@@ -144,6 +144,18 @@ export function useOverviewControls() {
   )
 }
 
+export function useResearchQuestionControls() {
+  return useDialKit(
+    "Research Questions",
+    {
+      questionWidthPercent: [100, 50, 100, 1],
+      labelSpacing: [18, 0, 40, 1],
+      verticalGap: [72, 24, 120, 1],
+    },
+    { id: "research-questions", persist, defaultCollapsed: true },
+  )
+}
+
 export function useTurningPointControls() {
   return useDialKit(
     "Turning Points",

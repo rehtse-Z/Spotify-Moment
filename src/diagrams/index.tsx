@@ -11,6 +11,7 @@
  * Green fills and boxed containers are replaced by hairline rules.
  * The original SVG files are kept for reference and are no longer displayed.
  */
+import { fieldwork } from "../content/05-fieldwork"
 import type { ReactNode } from "react"
 import { DiagramFigure } from "../components/diagram/DiagramFigure"
 import { FlowDiagram } from "../components/diagram/FlowDiagram"
@@ -33,6 +34,7 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
     note: "Starting belief → evidence → changed understanding. Not quantitative data or original artifact.",
     render: () => (
       <FlowDiagram
+        centerArrowColumn
         exportName="02-turning-points"
         title="Four research turning points"
         desc="Four turning points, each from a starting belief to a changed understanding: Identity to Intention; Personal intuition to Diverse listening intentions; Curation to Low-commitment listening; Listening data to Lived memories."
@@ -52,16 +54,9 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
       <ProportionBar
         exportName="03-interview-timeline"
         title="Interview guide — 58 minutes"
-        desc="Six planned parts: Introduction & Rapport 5 min, Core Topic Exploration 15 min, Products & Current Behaviors 15 min, Pain Points & Adaptations 10 min, What's Working Well 8 min, Wrap-up 5 min."
+        desc={`Six planned parts: ${fieldwork.timeline.parts.map(p => `${p.name} ${p.minutes} min`).join(", ")}.`}
         unit="min"
-        parts={[
-          { label: "Introduction & Rapport", value: 5 },
-          { label: "Core Topic Exploration", value: 15 },
-          { label: "Products & Current Behaviors", value: 15 },
-          { label: "Pain Points & Adaptations", value: 10 },
-          { label: "What's Working Well", value: 8 },
-          { label: "Wrap-up", value: 5 },
-        ]}
+        parts={fieldwork.timeline.parts.map(({ name, minutes }) => ({ label: name, value: minutes }))}
       />
     ),
   },

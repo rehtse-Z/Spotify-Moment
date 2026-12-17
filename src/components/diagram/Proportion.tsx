@@ -5,7 +5,7 @@
  */
 import type { ReactElement } from "react"
 import { useLayout } from "../../design/DesignProvider"
-import { DiagramSvg, useContainerWidth, useTokens, wrap } from "./Diagram"
+import { DiagramSvg, useContainerWidth, useTokens, measure, wrap } from "./Diagram"
 
 export function ProportionBar({
   parts,
@@ -25,7 +25,11 @@ export function ProportionBar({
   const [ref, cw] = useContainerWidth<HTMLDivElement>()
   const W = Math.min(p.diagramWidth, cw || p.diagramWidth)
   const total = parts.reduce((a, b) => a + b.value, 0)
-  const stacked = cw > 0 && W < 640
+  const stacked = cw > 0 && (W < 640 || (t && parts.some(({ value, label }) => {
+    const tag = measure(`01 · ${value} ${unit.toUpperCase()}`, `${p.labelSize}px ${t.fontLabel}`, 0.06, p.labelSize)
+    const longest = Math.max(...label.split(" ").map(word => measure(word, `${p.bodySize}px ${t.fontBody}`)))
+    return W * value / total < Math.max(tag, longest) + 4
+  })))
   let els: ReactElement[] = []
   let H = 1
   if (t) {

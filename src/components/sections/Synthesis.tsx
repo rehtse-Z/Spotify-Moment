@@ -118,7 +118,7 @@ export function Synthesis() {
                 </ul>
                 {t.quote && (t.quote.permissionCleared || DEV) && (
                   <figure className="quote-block">
-                    {!t.quote.permissionCleared && <p className="verify-inline">Dev only · quote needs permission and anonymization before publishing</p>}
+                    {import.meta.env.DEV && !t.quote.permissionCleared && <p className="verify-inline">Dev only · quote needs permission and anonymization before publishing</p>}
                     <blockquote className="quote">“{t.quote.text}”</blockquote>
                     <figcaption className="caption">Anonymous participant · quoted from the original Theme 1 board</figcaption>
                   </figure>

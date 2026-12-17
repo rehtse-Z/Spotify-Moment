@@ -16,7 +16,7 @@ export function DiagramFigure({ id, note, children }: { id: AssetId; note?: stri
       {/* One caption: the diagram's own footnote when it has one (it carries the
           same caveat as the manifest caption, more specifically), else the caption.
           The manifest caption stays in content/assets.ts unchanged. */}
-      <FigureCaption kind="Retrospective diagram">{note || asset.caption}</FigureCaption>
+      <FigureCaption kind="Retrospective diagram">{(note || asset.caption)?.replace(/^Retrospective diagram\.\s*/i, "")}</FigureCaption>
     </figure>
   )
 }

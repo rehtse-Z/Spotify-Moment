@@ -408,13 +408,58 @@ ul.plain li::before {
   color: var(--color-accent-text);
   margin-right: 0.4em;
 }
-.indexed--large > div {
-  grid-template-columns: 1fr;
+/* Section 03 — personal inquiry above the two team columns. */
+#context .context-personal,
+#context .context-team {
+  max-width: none;
 }
-.indexed--large dd {
-  font-family: var(--font-heading);
-  font-size: calc(var(--size-body) * 1.25);
-  line-height: var(--line-height-heading);
+.context-personal .editorial-cols__col:empty {
+  display: none;
+}
+.context-personal .copy {
+  margin-top: 40px;
+}
+.context-team {
+  margin-top: 80px;
+}
+
+/* Share the header and intro tracks even when only one intro wraps. */
+#context .context-team:not(.is-stacked) {
+  row-gap: 0;
+}
+.context-team:not(.is-stacked) > .editorial-cols__col {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-self: stretch;
+  align-items: start;
+}
+.context-team:not(.is-stacked) > .editorial-cols__col > div {
+  display: contents;
+}
+.framework-list {
+  margin-top: 32px;
+}
+.framework-list dt {
+  font-weight: 500;
+}
+#context .framework-list dd {
+  max-width: none;
+  margin-top: var(--rq-label-gap);
+  overflow-wrap: anywhere;
+}
+.framework-list--assumptions > div + div {
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: var(--divider-thickness) solid var(--color-divider);
+}
+.research-questions {
+  display: grid;
+  gap: var(--rq-gap);
+  width: var(--rq-width);
+}
+#context:has(.research-questions) {
+  padding-bottom: 96px;
 }
 
 .verify,
@@ -851,33 +896,6 @@ ul.plain li::before {
   color: var(--color-text-secondary);
 }
 
-.timeline {
-  list-style: none;
-  display: flex;
-  gap: 3px;
-  margin-top: 0.4em;
-}
-.timeline li {
-  flex-basis: 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2em;
-  padding-top: 0.6em;
-  border-top: 6px solid var(--color-text);
-}
-.timeline li:nth-child(even) {
-  border-top-color: var(--color-text-secondary);
-}
-.timeline__min {
-  font-family: var(--font-label);
-  font-size: var(--size-label);
-}
-.timeline__name {
-  font-size: var(--size-caption);
-  line-height: 1.3;
-}
-
 .participants {
   list-style: none;
   display: grid;
@@ -934,7 +952,7 @@ ul.plain li::before {
 
 .codes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20em, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(20em, 100%), 1fr));
   gap: var(--evidence-gap);
   margin-top: 1em;
 }
@@ -1504,11 +1522,14 @@ ul.plain li::before {
 
   .site-header__menu {
     display: block;
+    min-height: 44px;
   }
   .site-nav {
     display: none;
     position: absolute;
     top: 64px;
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
     left: 0;
     right: 0;
     flex-direction: column;
@@ -1522,6 +1543,8 @@ ul.plain li::before {
     display: flex;
   }
   .site-nav a {
+    flex: none;
+    min-height: 44px;
     padding-block: 10px;
   }
   .site-nav__title {
@@ -1552,14 +1575,6 @@ ul.plain li::before {
   }
   .categories {
     columns: 1;
-  }
-  .timeline {
-    flex-direction: column;
-  }
-  .timeline li {
-    flex-grow: 0 !important;
-    flex-direction: row;
-    gap: 1em;
   }
 }
 
@@ -1673,6 +1688,7 @@ ul.plain li::before {
   max-width: var(--gallery-width);
 }
 .gallery__screens {
+  overflow-x: auto;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1709,7 +1725,6 @@ ul.plain li::before {
 @media (max-width: 900px) {
   .overview-v__grid { grid-template-columns: 1fr; }
   .gallery__screens {
-    overflow-x: auto;
     justify-content: flex-start;
     padding-bottom: 8px;
     scroll-snap-type: x mandatory;
@@ -2106,11 +2121,6 @@ figcaption.figure-caption {
 }
 .figure-caption__kind { font-weight: 400; }
 .sticky-notes > figcaption.figure-caption { margin-top: 12px; }
-
-/* Section 03 · Starting Assumptions (Esther, 2026-12-17): 32px from intro to A1–A4. */
-.assumptions__intro { margin-bottom: 32px !important; }
-.assumptions__intro + .indexed { margin-top: 0; }
-.assumptions__intro + .indexed > div:first-child { padding-top: 0; }
 
 /* ── Section 01 · full-viewport hero (Esther, 2026-12-17) ─────────
    Only Section 01. min-height (never height), so content is never clipped and

@@ -12,9 +12,9 @@
  * stage vertically at a readable width, so text never shrinks below its size.
  * Titles, sources and attribution live in the figure caption, not in the SVG.
  */
-import type { ReactElement } from "react"
+import { useLayoutEffect, useRef, useState, type ReactElement } from "react"
 import { useLayout } from "../../design/DesignProvider"
-import { DArrow, DiagramSvg, DNode, layoutNode, useContainerWidth, useTokens, type NodeLayout, type NodeSpec } from "./Diagram"
+import { DArrow, DiagramSvg, DNode, layoutNode, measure, useContainerWidth, useTokens, type DiagramParams, type NodeLayout, type NodeSpec } from "./Diagram"
 
 export type Link = "arrow" | "dashed" | "reciprocal"
 
@@ -37,7 +37,34 @@ export interface Row {
 
 const STAGE_GAP = 14 // between nodes stacked in one stage
 const ROW_GAP = 40
-const GUTTER = 48
+
+/** Two title columns share one arrow axis, measured in SVG user units. */
+function ArrowColumn({ p }: { p: DiagramParams }) {
+  const ref = useRef<SVGGElement>(null)
+  const [axis, setAxis] = useState<{ x: number; centers: number[] }>()
+  useLayoutEffect(() => {
+    const svg = ref.current?.ownerSVGElement
+    if (!svg) return
+    const titles = Array.from(svg.querySelectorAll<SVGTextElement>(".d-node .d-title"), el => el.getBBox())
+    const left = titles.filter((_, i) => i % 2 === 0)
+    const right = titles.filter((_, i) => i % 2 === 1)
+    const start = Math.max(...left.map(box => box.x + box.width))
+    const end = Math.min(...right.map(box => box.x))
+    const centers = left.map((a, i) => {
+      const b = right[i]
+      return (Math.min(a.y, b.y) + Math.max(a.y + a.height, b.y + b.height)) / 2
+    })
+    setAxis({ x: (start + end) / 2, centers })
+  }, [p])
+
+  return (
+    <g ref={ref} className="d-arrow-column">
+      {axis?.centers.map((y, i) => (
+        <DArrow key={i} a={{ x: axis.x - p.arrowLength / 2, y }} b={{ x: axis.x + p.arrowLength / 2, y }} p={p} />
+      ))}
+    </g>
+  )
+}
 
 export function FlowDiagram({
   rows,
@@ -45,12 +72,14 @@ export function FlowDiagram({
   desc,
   exportName,
   maxNodeWidth = 340,
+  centerArrowColumn = false,
 }: {
   rows: Row[]
   title: string
   desc: string
   exportName: string
   maxNodeWidth?: number
+  centerArrowColumn?: boolean
 }) {
   const { diagram: dial } = useLayout()
   const t = useTokens()
@@ -59,10 +88,19 @@ export function FlowDiagram({
   const hasLabels = rows.some((r) => r.label)
   const maxStages = Math.max(...rows.map((r) => r.stages.length))
   const available = Math.min(dial.diagramWidth, containerWidth || dial.diagramWidth)
-  const gutter = hasLabels ? GUTTER : 0
-  const spacing = dial.nodeSpacing
+  // Reserve the actual label widths before deciding whether the row fits.
+  const labelWidth = (text = "") => t
+    ? measure(text.toUpperCase(), `${dial.labelSize}px ${t.fontLabel}`, 0.06, dial.labelSize)
+    : 0
+  const gutter = hasLabels ? Math.max(...rows.map(row => labelWidth(row.label))) + 16 : 0
+  const stages = rows.flatMap(row => row.stages)
+  const spacing = Math.max(dial.nodeSpacing, ...stages.flatMap(stage =>
+    [stage.label, stage.labelBack].map(label => label && t
+      ? measure(label, `${dial.labelSize + 1}px ${t.fontBody}`) + 24
+      : 0)))
   const unit = (available - gutter - (maxStages - 1) * spacing) / maxStages
-  const stacked = containerWidth > 0 && unit < 150
+  const minWidth = Math.max(150, ...stages.flatMap(stage => stage.nodes.map(n => labelWidth(n.eyebrow))))
+  const stacked = containerWidth > 0 && unit < minWidth
   const p = { ...dial, nodeMinHeight: 0 }
 
   let body = null
@@ -154,7 +192,7 @@ export function FlowDiagram({
         }
         placed.forEach((s, si) => {
           s.nodes.forEach((n, ni) => els.push(<DNode key={`n${ri}-${si}-${ni}`} n={n} p={p} />))
-          if (si === 0) return
+          if (si === 0 || centerArrowColumn) return
           const prev = placed[si - 1]
           const x1 = prev.x + prev.w + 10
           const x2 = s.x - 10
@@ -187,12 +225,8 @@ export function FlowDiagram({
         y += rowH + ROW_GAP
       })
       height = y - ROW_GAP
-      width = Math.max(...rows.map((r) => {
-        const n = r.stages.length
-        return gutter + n * 0 + available
-      }))
     }
-    body = <>{els}</>
+    body = <>{els}{centerArrowColumn && !stacked && <ArrowColumn p={p} />}</>
   }
 
   return (

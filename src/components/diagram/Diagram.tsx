@@ -4,7 +4,7 @@
  * Building blocks, each its own SVG element so they stay separate when the
  * file is opened in Figma:
  *   <DiagramSvg>   the responsive <svg>, title/desc for screen readers, export
- *   <DNode>        a node: hairline rule, eyebrow label, title, wrapped body text
+ *   <DNode>        a node: eyebrow label, title, wrapped body text
  *   <DArrow>       a directional relationship: straight line + open arrowhead
  *   <DReciprocal>  a reciprocal relationship: two parallel lines, opposite directions
  *
@@ -115,7 +115,7 @@ export interface NodeLayout {
 
 /** Lays out one node. `width` defaults to the DialKit node width. */
 export function layoutNode(spec: NodeSpec, x: number, y: number, p: DiagramParams, t: Tokens, width = p.nodeWidth): NodeLayout {
-  const top = y + p.internalPadding
+  const top = y
   const eyebrow = spec.eyebrow ? top + p.labelSize : top
   const titleLines = wrap(spec.title, width, `500 ${p.titleSize}px ${t.fontHeading}`)
   const tlh = p.titleSize * 1.22
@@ -145,17 +145,9 @@ export function layoutNode(spec: NodeSpec, x: number, y: number, p: DiagramParam
 }
 
 export function DNode({ n, p }: { n: NodeLayout; p: DiagramParams }) {
-  const { spec, x, y, width } = n
+  const { spec, x } = n
   return (
     <g className="d-node">
-      <line
-        className={`d-rule${spec.emphasis ? " d-rule--emphasis" : ""}`}
-        x1={x}
-        x2={x + width}
-        y1={y}
-        y2={y}
-        style={{ strokeWidth: spec.emphasis ? p.strokeWidth * 1.5 : p.strokeWidth }}
-      />
       {spec.eyebrow && (
         <text className="d-eyebrow" x={x} y={n.lineYs.eyebrow} style={{ fontSize: p.labelSize }}>
           {spec.eyebrow}

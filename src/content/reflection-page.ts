@@ -39,8 +39,6 @@ export const reflectionPage = {
     label: "AI use and tools",
     /** Verbatim from COURSE-REFLECTION.md. Applies to this reflection only. */
     reflection: "AI Attribution: ChatGPT was used for grammar, punctuation, and word count checks only in this reflection.",
-    /** The portfolio's own AI disclosure still needs Esther's wording. */
-    portfolio: "[Portfolio AI disclosure: name the tools used to build this page and what they did]",
     /** AI Use & Tools disclosure for the cover. Esther's own wording, verbatim (2026-12-17). */
     title: "AI Use & Tools",
     paragraphs: [

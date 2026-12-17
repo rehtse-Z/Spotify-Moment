@@ -84,7 +84,7 @@ const PROVENANCE_LABEL: Record<Asset["provenance"], string> = {
   original: "Original artifact",
   diagram: "Retrospective diagram",
   reconstruction: "Interactive reconstruction",
-  missing: "Missing asset",
+  missing: import.meta.env.DEV ? "Missing asset" : "",
 }
 
 /**
@@ -115,14 +115,14 @@ export function Figure({
     <div className="figure__frame" style={{ aspectRatio: String(asset.aspect ?? 1.5) }}>
       {asset.src ? (
         <img src={asset.src} alt={asset.alt} loading="lazy" decoding="async" />
-      ) : (
+      ) : import.meta.env.DEV ? (
         <div className="figure__missing" role="img" aria-label={`Missing asset: ${asset.alt}`}>
           <span className="label">Missing asset · dev only</span>
           <span>{asset.alt}</span>
           <span className="caption">{asset.source}</span>
           {asset.note && <span className="caption">{asset.note}</span>}
         </div>
-      )}
+      ) : null}
       {children}
     </div>
   )

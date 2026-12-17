@@ -7,7 +7,6 @@ import { Col, CopyBlock, DEV, EditorialColumns, Figure, Grid, LabelRow, Section,
 export function Fieldwork() {
   const { cols, textCols } = useLayout()
   const rest = cols - textCols
-  const total = c.timeline.parts.reduce((n, p) => n + p.minutes, 0)
   return (
     <Section meta={c.section}>
       <Grid className="block">
@@ -45,14 +44,6 @@ export function Fieldwork() {
 
       <div className="block">
         <LabelRow label={c.timeline.label} who={c.timeline.who} as="h3" />
-        <ol className="timeline" aria-label={`Interview structure, ${total} minutes`}>
-          {c.timeline.parts.map((p) => (
-            <li key={p.name} style={{ flexGrow: p.minutes }}>
-              <span className="timeline__min">{p.minutes} min</span>
-              <span className="timeline__name">{p.name}</span>
-            </li>
-          ))}
-        </ol>
         <ResearchDiagram id={c.timeline.diagram} fallback={() => <Figure id={c.timeline.diagram} className="diagram" zoom />} />
       </div>
 
