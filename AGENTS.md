@@ -94,8 +94,10 @@ Project settings live in `.agent-workflow.conf`. The shared global hooks read it
   then commits, pushes without force, and checks the Vercel Preview built from that commit.
 - Five-hour usage: hooks read Claude `rate_limits.five_hour` and Codex `account/rateLimits/read`.
   At 80%, checkpoint after every sub-step. At 85%, finish and save the current task. At 90% or
-  more, start no new development tasks; a checkpoint runs automatically, and you record unfinished
-  work in `HANDOFF.md` (local, git-ignored). If usage is unknown, checkpoint at task completion.
+  more, start no new development tasks; work is saved locally, and you record unfinished work in
+  `HANDOFF.md` (local, git-ignored). If usage is unknown, checkpoint at task completion.
+- Only a finished task pushes (Esther, 2026-12-17). Saves at the end of a turn or at 90% usage
+  stay local (`refs/agent-checkpoints/wip-*`) and are never pushed to GitHub or Vercel.
 - When a build fails or a privacy check matches, nothing is committed. The work is kept in a local
   `refs/agent-checkpoints/wip-*` ref. Report the blocker and do not bypass the check.
 - Production: every 10 minutes a local job promotes the newest `--reason task` checkpoint to
