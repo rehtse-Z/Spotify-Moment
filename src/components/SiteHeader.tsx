@@ -1,4 +1,5 @@
-import { useState } from "react"
+import "../styles/toc.css"
+import { ContentsMenu, SectionToc, useTocNavigation } from "./SectionToc"
 import { concept, context, designResponse, fieldwork, introduction, overview, reflection, site, synthesis, turningPoints } from "../content"
 import { DEV } from "./primitives"
 
@@ -6,32 +7,31 @@ const SECTIONS = [introduction, overview, context, turningPoints, fieldwork, syn
   .map((s) => s.section)
   .filter((s) => (s.status as string) !== "draft" || DEV)
 
-/** Header with accessible anchor navigation to every section. */
+/**
+ * Header: project identity on the left, Reflection on the right. Section
+ * navigation is the floating table of contents (SectionToc); on small and touch
+ * screens a "Contents" control sits in the header instead.
+ */
 export function SiteHeader() {
-  const [open, setOpen] = useState(false)
+  const navigation = useTocNavigation(SECTIONS)
   return (
-    <header className="site-header">
-      <div className="container site-header__inner">
-        <a href="#introduction" className="site-header__name">
-          {site.name}
-          <span className="site-header__case"> / {site.caseStudy}</span>
-        </a>
-        <button className="site-header__menu" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((o) => !o)}>
-          Sections
-        </button>
-        <nav id="site-nav" aria-label="Case study sections" className={`site-nav ${open ? "is-open" : ""}`}>
-          {SECTIONS.map((s) => (
-            <a key={s.id} href={`#${s.id}`} onClick={() => setOpen(false)} title={s.title}>
-              <span className="site-nav__num">{s.number}</span>
-              <span className="site-nav__title">{s.title}</span>
-            </a>
-          ))}
-          <a href="/reflection/" className="site-nav__reflection">
-            Reflection
+    <>
+      <header className="site-header">
+        <div className="container site-header__inner">
+          <a href="#introduction" className="site-header__name">
+            {site.name}
+            <span className="site-header__case"> / {site.caseStudy}</span>
           </a>
-        </nav>
-      </div>
-    </header>
+          <div className="site-header__end">
+            <ContentsMenu sections={SECTIONS} {...navigation} />
+            <a href="/reflection/" className="site-header__reflection">
+              Reflection
+            </a>
+          </div>
+        </div>
+      </header>
+      <SectionToc sections={SECTIONS} {...navigation} />
+    </>
   )
 }
 

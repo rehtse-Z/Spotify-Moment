@@ -81,9 +81,17 @@ function Body({ note }: { note: BoardNote }) {
   }
 }
 
-export function StickyNote({ note, layout = "grid" }: { note: BoardNote; layout?: "grid" | "full-column" }) {
+export function StickyNote({ note, layout = "grid", scrollLabel }: {
+  note: BoardNote
+  layout?: "grid" | "full-column"
+  scrollLabel?: string
+}) {
   return (
-    <li className={layout === "full-column" ? "sticky-note sticky-note--full-column" : "sticky-note"}>
+    <li
+      className={layout === "full-column" ? "sticky-note sticky-note--full-column" : "sticky-note"}
+      tabIndex={scrollLabel ? 0 : undefined}
+      aria-label={scrollLabel}
+    >
       <Body note={note} />
     </li>
   )

@@ -85,7 +85,9 @@ Project settings live in `.agent-workflow.conf`. The shared global hooks read it
 
 - After each completed, validated design task, run
   `~/.agent-workflow/bin/agent-checkpoint --agent <claude|codex> --reason task -m "Task summary" --task "Remaining work"`.
-  Add `--only <path>` (repeatable) to commit only the approved files and leave other edits uncommitted.
+  Pass `--only <path>` for every approved file in a task checkpoint. The build and browser
+  gate tests that exact Git tree, and checks the staged tree again before commit.
+  Preview handoff and production candidacy rely on the same validated commit.
   Save approved DialKit values to `src/design/controls.ts` first. The tool never deletes that file
   and never touches browser storage.
 - The tool takes a shared lock, so two agents never run Git at the same time. It checks the

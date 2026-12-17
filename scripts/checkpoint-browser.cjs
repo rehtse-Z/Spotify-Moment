@@ -1,0 +1,145 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs/promises')
+const http = require('node:http')
+const path = require('node:path')
+
+const playwright = process.env.CHECKPOINT_PLAYWRIGHT || path.join(
+  process.env.HOME, '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright',
+)
+const { chromium } = require(playwright)
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' }
+const root = path.resolve(process.argv[2])
+const editor = path.basename(root) === 'dist-dialkit'
+const server = http.createServer(async (request, response) => {
+  try {
+    const url = new URL(request.url, 'http://localhost')
+    const file = path.join(root, url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname)
+    response.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream')
+    response.end(await fs.readFile(file))
+  } catch {
+    response.writeHead(404).end()
+  }
+})
+
+async function check(page, width, mobile) {
+  const result = await page.evaluate(() => {
+    const box = element => {
+      const { x, y, width } = element.getBoundingClientRect()
+      return { x, y, width }
+    }
+    const summary = document.querySelector('.overview-v__grid')
+    const gallery = document.querySelector('.gallery__screens')
+    return {
+      columns: getComputedStyle(summary).gridTemplateColumns.split(' ').length,
+      items: [...summary.children].map(box),
+      gallery: [...gallery.children].map(box),
+      galleryLayout: getComputedStyle(gallery).display,
+      galleryColumns: getComputedStyle(gallery).gridTemplateColumns.split(' ').length,
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    }
+  })
+  assert.equal(result.columns, mobile ? 1 : 2, 'Section 02 overview column count')
+  assert.equal(result.items.length, 4)
+  assert.equal(result.gallery.length, 3)
+  assert.equal(result.galleryLayout, mobile ? 'flex' : 'grid')
+  if (!mobile) {
+    assert.equal(result.galleryColumns, 3)
+    assert.ok(Math.abs(result.items[0].y - result.items[1].y) < 1)
+    assert.ok(Math.abs(result.items[2].y - result.items[3].y) < 1)
+    assert.ok(result.items[1].x > result.items[0].x)
+  } else {
+    assert.ok(result.items.slice(1).every((item, i) => item.y > result.items[i].y))
+  }
+  assert.equal(result.overflow, false, `Page overflow at ${width}px`)
+}
+
+async function go() {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const url = 'http://127.0.0.1:' + server.address().port
+  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  try {
+    for (const width of [1440, 1280, 1024, 768, 390, 320]) {
+      const mobile = width <= 900
+      const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', hasTouch: mobile })
+      page.setDefaultTimeout(6500)
+      console.log("Checking", width)
+      const errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      await page.goto(url)
+      await page.locator('main > section').nth(8).waitFor({ state: 'attached' })
+      assert.equal(await page.locator('main > section').count(), 9)
+      await page.evaluate(() => document.fonts.ready)
+      await check(page, width, mobile)
+      assert.deepEqual(errors, [])
+      if (width === 1440 || width === 390) {
+        const badAssets = await page.locator('main img').evaluateAll(async images => {
+          return (await Promise.all(images.map(async img => {
+            img.loading = 'eager'
+            try { await img.decode(); return null } catch { return img.getAttribute('src') }
+          }))).filter(Boolean)
+        })
+        assert.deepEqual(badAssets, [], 'Portfolio image loading')
+      }
+      if (width === 1440 && editor) await page.locator('.dk-shell__search').waitFor({ state: 'attached' })
+      if (width === 1440 && !editor) assert.equal(await page.locator('.dk-shell__search').count(), 0)
+      if (await page.locator('.toc').count()) {
+        if (width > 1024) {
+          const nav = page.locator('.toc')
+          assert.equal(await nav.locator('a').count(), 9)
+          await nav.locator('.toc__dot').first().hover()
+          assert.equal(await nav.locator('.toc__label').last().evaluate(el => getComputedStyle(el).opacity), '1')
+          await nav.locator('a[href="#concept"]').click()
+          await page.waitForFunction(() => document.activeElement?.closest('section')?.id === 'concept')
+          assert.equal(await nav.locator('a[aria-current]').getAttribute('href'), '#concept')
+          assert.deepEqual(await nav.locator('a[aria-current] .toc__dot').evaluate(el => {
+            const style = getComputedStyle(el)
+            return [style.backgroundColor, style.outlineStyle, style.outlineWidth]
+          }), ['rgb(243, 234, 237)', 'solid', '1px'])
+          await page.locator('#design-response').evaluate(el => el.scrollIntoView())
+          await page.waitForFunction(() => document.querySelector('.toc [aria-current]')?.getAttribute('href') === '#design-response')
+        } else {
+          const button = page.getByRole('button', { name: 'Contents', exact: true })
+          await button.click()
+          await page.locator('#contents-menu-list a[href="#concept"]').click()
+          assert.equal(await button.getAttribute('aria-expanded'), 'false')
+          await page.waitForFunction(() => document.activeElement?.closest('section')?.id === 'concept')
+        }
+      }
+      if (width === 390 && await page.locator('.collapsible-evidence').count()) {
+        const evidence = page.locator('.collapsible-evidence')
+        const first = evidence.nth(0)
+        const second = evidence.nth(1)
+        assert.equal(await page.getByRole('button', { name: 'View research note' }).count(), 2)
+        assert.equal(await page.locator('.collapsible-evidence figcaption:visible').count(), 0)
+        await first.getByRole('button').focus()
+        await page.keyboard.press('Enter')
+        const note = first.locator('.sticky-note')
+        assert.equal(await second.getByRole('button').getAttribute('aria-expanded'), 'false')
+        assert.equal(await first.getByRole('button').getAttribute('aria-expanded'), 'true')
+        assert.equal(await first.locator('figcaption').isVisible(), true)
+        const scroll = await note.evaluate(el => {
+          const style = getComputedStyle(el)
+          return [el.getBoundingClientRect().height <= innerHeight / 4,
+                  el.scrollHeight > el.clientHeight,
+                  style.overscrollBehaviorY, style.overflowY, style.fontWeight]
+        })
+        assert.deepEqual(scroll, [true, true, 'contain', 'auto', '400'])
+        await note.focus()
+        await page.keyboard.press('ArrowDown')
+        await page.waitForFunction(() => document.activeElement?.scrollTop > 0)
+        await second.getByRole('button').click()
+        assert.equal(await page.getByRole('button', { name: 'Hide research note' }).count(), 2)
+        await first.getByRole('button').click()
+        assert.equal(await first.locator('figcaption').isVisible(), false)
+      }
+      await page.goto(url + '/reflection/')
+      await page.locator('#cover-title').waitFor()
+      assert.deepEqual(errors, [])
+      await page.close()
+      console.log(`${path.basename(root)} at ${width}px passed`)
+    }
+  } finally {
+    await browser.close()
+  }
+}
+go().catch(error => { console.error(error); process.exitCode = 1 }).finally(() => server.close())

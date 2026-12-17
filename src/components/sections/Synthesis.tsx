@@ -1,3 +1,4 @@
+import { CollapsibleEvidence } from "../CollapsibleEvidence"
 import { EditorialBlockquote } from "../EditorialBlockquote"
 import { ResearchDiagram } from "../../diagrams"
 import { PersonalContributionLabel } from "../PersonalContributionLabel"
@@ -257,9 +258,11 @@ function TopLineReport() {
                 {tab.items.map((item, i) => (
                   <ResearchFinding key={i} refId={item.ref || undefined} title={item.title || item.text} text={item.title ? item.text : undefined}>
                     {FINDING_NOTES[item.ref] && (
-                      <StickyNoteGroup caption={FINDING_NOTES[item.ref].caption}>
-                        <StickyNote note={FINDING_NOTES[item.ref].note} />
-                      </StickyNoteGroup>
+                      <CollapsibleEvidence
+                        note={FINDING_NOTES[item.ref].note}
+                        caption={FINDING_NOTES[item.ref].caption}
+                        label={`Research note for ${item.ref}`}
+                      />
                     )}
                   </ResearchFinding>
                 ))}

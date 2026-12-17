@@ -213,7 +213,9 @@ export function NestedFields({
       outer: place.outer + (dOuter ?? 0),
       middle: place.middle + (dMiddle ?? 0),
       inner: place.inner + (c2.cy - (i.y + i.height / 2)),
-      innerW: Math.max(nextInnerW, 0),
+      // Zero means unwrapped. Keep a positive floor once wrapping starts so
+      // the final fallback cannot alternate between wrapped and unwrapped text.
+      innerW: innerFits ? place.innerW : Math.max(nextInnerW, p.labelSize * 3),
     }
     const same = (a: number, b: number) => Math.abs(a - b) < 0.25
     if (!same(next.outer, place.outer) || !same(next.middle, place.middle) || !same(next.inner, place.inner) || next.innerW !== place.innerW) setPlace(next)

@@ -234,3 +234,20 @@ Applies to every reconstructed SVG diagram (shared rule in `components/diagram`)
 - Placement is computed from rendered bounds (`getBBox`), never fixed offsets, and is recomputed after web fonts load, on resize and when DialKit diagram values change.
 - Aesthetic Sensibility (Section 09): each label sits as high as it can in its own field while clearing every circle. "What I already know" is centred in the innermost circle and wraps to more lines only when one line would come too close. If the middle field cannot hold "Aesthetic sensibility" and its description, the description wraps wider, then the clearance drops to 16, and on the narrowest screens the description moves just below the circles.
 - Check: `collide` audit in the review scripts (minimum distance from every text box to every stroked path, at 1440, 1024, 768 and 390).
+
+
+## Contents and supporting evidence
+
+The floating desktop contents rail uses a single scroll position indicator shared
+with the compact header menu. The active dot keeps #F3EAED with a thin outline.
+Hover and keyboard focus reveal the labels. The mobile menu supports Escape
+and keeps the Reflection link separate.
+
+Research Findings start with their evidence hidden. Independent toggles reveal
+the verbatim notes and source captions. The pink note itself scrolls at up to
+25dvh, and the three findings columns remain top-aligned. Theme boards retain
+their horizontal layout.
+
+Sections 07 and 08 use the shared editorial grid for paired prose. Stacked tablet
+columns retain a comfortable reading measure. Visual and prototype grids
+continue to use their existing layouts.

@@ -243,6 +243,24 @@ export function useStickyNoteControls() {
   )
 }
 
+/** Floating table of contents (Esther, 2026-12-17): desktop dot rail at the left edge. */
+export function useTocControls() {
+  return useDialKit(
+    "Table of Contents",
+    {
+      horizontalPosition: [24, 8, 96, 1],
+      dotSize: [7, 4, 12, 0.5],
+      dotSpacing: [22, 12, 36, 1],
+      activeColor: { type: "color", default: "#F3EAED", allowGradient: false },
+      inactiveColor: { type: "color", default: "#D2D2D2", allowGradient: false },
+      labelSize: [13, 11, 18, 0.5],
+      labelSpacing: [14, 6, 32, 1],
+      durationMs: [180, 0, 400, 10],
+    },
+    { id: "table-of-contents", persist, defaultCollapsed: true },
+  )
+}
+
 /** Section 06 Top Line Report (Esther, 2026-12-17): one set of type tokens shared by
  *  Confirmed, Challenged and Surprised; recommendations carry the most weight. */
 export function useTopLineControls() {

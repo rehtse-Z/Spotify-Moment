@@ -1,0 +1,67 @@
+.collapsible-evidence__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-tight);
+  min-height: 32px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--size-caption);
+  cursor: pointer;
+}
+
+.collapsible-evidence__toggle:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.collapsible-evidence__toggle > span {
+  width: 1em;
+  text-align: center;
+}
+
+.collapsible-evidence__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 200ms ease-out, visibility 200ms;
+}
+
+.collapsible-evidence[data-open="true"] .collapsible-evidence__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.collapsible-evidence__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.collapsible-evidence .sticky-notes {
+  margin: var(--space-tight) 0 0;
+}
+
+.collapsible-evidence .sticky-note {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  max-height: 25dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #aaa transparent;
+  background: #f3eaed;
+  font-family: "Roboto Mono", monospace;
+  font-weight: 400;
+}
+
+.collapsible-evidence .sticky-note:focus-visible {
+  outline: 1px solid var(--color-text-secondary);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-evidence__panel { transition: none; }
+}

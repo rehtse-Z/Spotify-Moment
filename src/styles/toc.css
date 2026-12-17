@@ -1,0 +1,176 @@
+/* ── Table of contents (Esther, 2026-12-17; DESIGN.md "Table of contents") ──
+   Desktop with a fine pointer: fixed dot rail at the left edge. Touch and
+   screens up to 1024px: a "Contents" control in the header. Both are fixed or
+   absolutely positioned, so the main content never moves. Values come from the
+   DialKit "Table of Contents" panel as --toc-* custom properties. */
+
+.toc {
+  position: fixed;
+  left: var(--toc-x);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  padding: 12px 12px 12px 8px;
+  margin-left: -8px;
+  /* Collapsed, only the dots take the pointer: the hidden labels never block
+     clicks or text selection in the content beside them. */
+  pointer-events: none;
+}
+/* --toc-spacing is centre to centre. */
+.toc__list { position: relative; width: max-content; list-style: none; margin: 0; padding: 0; display: grid; row-gap: calc(var(--toc-spacing) - var(--toc-dot)); }
+/* One page-coloured backdrop behind the open list (no border, no shadow), so the
+   labels read cleanly over the text without boxing each one. */
+.toc__list::before {
+  content: "";
+  position: absolute;
+  inset: -12px -20px -12px -8px;
+  z-index: -1;
+  background: var(--color-bg);
+  opacity: 0;
+  transition: opacity var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1);
+}
+.toc__item a {
+  display: flex;
+  align-items: center;
+  gap: var(--toc-label-gap);
+  height: var(--toc-dot);
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  outline-offset: 4px;
+  pointer-events: none;
+}
+.toc__dot {
+  flex: none;
+  width: var(--toc-dot);
+  height: var(--toc-dot);
+  border-radius: 50%;
+  background: var(--toc-inactive);
+  transition: background-color var(--toc-ms) ease;
+  position: relative;
+  pointer-events: auto;
+}
+/* Hit area: the full row pitch, so moving between dots never drops the hover. */
+.toc__dot::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--toc-dot) - var(--toc-spacing)) / 2) -10px;
+}
+.toc__item.is-active .toc__dot {
+  background: var(--toc-active);
+  outline: 1px solid #947982;
+  outline-offset: 1px;
+}
+.toc__label {
+  font-family: var(--font-body);
+  font-size: var(--toc-label-size);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  /* Ease-out on reveal; transitions retarget mid-flight, so it is interruptible. */
+  transition: opacity var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1), transform var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1), color var(--toc-ms) ease;
+}
+.toc__item.is-active .toc__label { color: var(--color-text); font-weight: 500; }
+.toc__item a:hover .toc__label { color: var(--color-text); }
+/* Keyboard focus opens it; a mouse click does not hold it open after leaving. */
+.toc:hover .toc__label,
+.toc:has(:focus-visible) .toc__label,
+.toc.is-pinned .toc__label {
+  opacity: 1;
+  transform: none;
+}
+.toc:hover :is(.toc__list, .toc__item a, .toc__pin),
+.toc:has(:focus-visible) :is(.toc__list, .toc__item a, .toc__pin),
+.toc.is-pinned :is(.toc__list, .toc__item a, .toc__pin) { pointer-events: auto; }
+.toc:hover .toc__list::before,
+.toc:has(:focus-visible) .toc__list::before,
+.toc.is-pinned .toc__list::before { opacity: 1; }
+/* Out of flow, so the dots alone are centred in the viewport. */
+.toc__pin {
+  position: absolute;
+  left: 8px;
+  top: calc(100% - 12px + var(--toc-spacing) - var(--toc-dot));
+  white-space: nowrap;
+  padding: 4px 6px 4px 0;
+  font: inherit;
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition: opacity var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1), transform var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1);
+}
+.toc__pin:hover { color: var(--color-text); }
+.toc:hover .toc__pin,
+.toc:has(:focus-visible) .toc__pin,
+.toc.is-pinned .toc__pin { opacity: 1; transform: none; }
+
+/* Header: identity left, Contents (small screens) and Reflection right. */
+.site-header__end { display: flex; align-items: center; gap: 1.6em; }
+.site-header__reflection {
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  text-decoration: none;
+}
+.contents-menu { display: none; }
+.contents-menu__button {
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.contents-menu__list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 4px var(--page-margin) 12px;
+  background: var(--color-bg);
+  border-bottom: var(--divider-thickness) solid var(--color-divider);
+}
+.contents-menu__list[hidden] { display: none; }
+.contents-menu__list a {
+  display: flex;
+  gap: 0.8em;
+  align-items: baseline;
+  min-height: 44px;
+  padding-block: 12px;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+}
+.contents-menu__list a[aria-current] { color: var(--color-text); font-weight: 500; }
+.contents-menu__num { font-family: var(--font-label); font-size: var(--size-label); }
+
+@media (max-width: 1024px), (hover: none) {
+  .toc { display: none; }
+  .contents-menu { display: block; }
+}
+@media (max-width: 720px) {
+  .contents-menu__list { padding-inline: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toc__label, .toc__pin, .toc__dot, .toc__list::before { transition: none; }
+  .toc__label, .toc__pin { transform: none; }
+}
+
+@media (max-width: 480px) {
+  .site-header__name { line-height: 1.2; }
+  .site-header__end { gap: 1em; }
+}

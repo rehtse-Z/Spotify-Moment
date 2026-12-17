@@ -26,8 +26,6 @@
 
 /* Evidence cards under a finding: the column sets the width. */
 .tl-finding__evidence { margin: 12px 0 0; min-width: 0; }
-.tl-finding__evidence .sticky-notes { margin: 0; }
-.tl-finding__evidence .sticky-note { max-width: 100%; }
 
 @media (max-width: 640px) {
   .tl-rec { grid-row: auto; }

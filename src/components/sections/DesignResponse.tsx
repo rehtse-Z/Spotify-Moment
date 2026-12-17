@@ -11,23 +11,21 @@ export function DesignResponse() {
   const rest = cols - textCols
   return (
     <Section meta={c.section}>
-      <Grid className="block">
-        <Col span={textCols}>
+      <EditorialColumns className="block design-response-intro">
+        <div>
           <LabelRow label={c.intro.label} who={c.intro.who} as="h3" />
           <p className="moments-name">{c.intro.name}</p>
           <p className="key-finding">{c.intro.tagline}</p>
           {c.intro.paragraphs.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
-        </Col>
-        <Col span={rest}>
-          <figure className="scenario">
-            <LabelRow label={c.scenario.label} who={c.scenario.who} />
-            <blockquote className="quote">“{c.scenario.text}”</blockquote>
-            <figcaption className="caption">{c.scenario.note}</figcaption>
-          </figure>
-        </Col>
-      </Grid>
+        </div>
+        <figure className="scenario">
+          <LabelRow label={c.scenario.label} who={c.scenario.who} />
+          <blockquote className="quote">“{c.scenario.text}”</blockquote>
+          <figcaption className="caption">{c.scenario.note}</figcaption>
+        </figure>
+      </EditorialColumns>
       <ResearchDiagram id={c.flowDiagram} fallback={() => <Figure id={c.flowDiagram} className="diagram block" zoom />} />
 
       <div className="touchpoints block">

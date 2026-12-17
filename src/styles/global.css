@@ -291,24 +291,9 @@ p + p {
   font-weight: 600;
   text-decoration: none;
 }
-.site-nav {
-  display: flex;
-  gap: 2em;
-  font-size: calc(var(--size-body) * 0.88);
-}
-.site-nav a {
-  text-decoration: none;
-}
-.site-header__menu {
-  display: none;
-  font: inherit;
-  font-size: calc(var(--size-body) * 0.88);
-  background: none;
-  border: 0;
-  padding: 0;
-  color: inherit;
-  cursor: pointer;
-}
+
+
+
 
 .site-footer {
   border-top: var(--divider-thickness) solid var(--color-divider);
@@ -1448,24 +1433,11 @@ ul.plain li::before {
   font-weight: 400;
   color: var(--color-text-secondary);
 }
-.site-nav {
-  gap: 1.1em;
-  font-family: var(--font-label);
-  font-size: var(--size-label);
-}
-.site-nav__num {
-  color: var(--color-text-secondary);
-}
-.site-nav__title {
-  display: none;
-}
-.site-nav a:hover .site-nav__num {
-  color: var(--color-accent-text);
-}
-.site-nav__reflection {
-  padding-left: 1.1em;
-  border-left: var(--divider-thickness) solid var(--color-divider);
-}
+
+
+
+
+
 .section,
 [id] {
   scroll-margin-top: 72px;
@@ -1516,41 +1488,11 @@ ul.plain li::before {
     padding-block: min(var(--section-padding-y), 56px);
   }
 
-  .site-header__menu {
-    display: block;
-    min-height: 44px;
-  }
-  .site-nav {
-    display: none;
-    position: absolute;
-    top: 64px;
-    max-height: calc(100dvh - 64px);
-    overflow-y: auto;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    gap: 0;
-    background: var(--color-bg);
-    border-bottom: var(--divider-thickness) solid var(--color-divider);
-    padding: 0 20px 12px;
-    z-index: 10;
-  }
-  .site-nav.is-open {
-    display: flex;
-  }
-  .site-nav a {
-    flex: none;
-    min-height: 44px;
-    padding-block: 10px;
-  }
-  .site-nav__title {
-    display: inline;
-    margin-left: 0.8em;
-  }
-  .site-nav__reflection {
-    padding-left: 0;
-    border-left: 0;
-  }
+
+
+
+
+
 
   .turning-point__steps,
   .participants,
@@ -2069,9 +2011,7 @@ ul.plain li::before {
 .indexed__id,
 .stage__num,
 .participant__id,
-.code__id,
-.site-nav__num,
-.site-nav a:hover .site-nav__num { color: var(--color-text-secondary); }
+.code__id { color: var(--color-text-secondary); }
 .provenance--original::before { background: var(--color-text); }
 .implication,
 .contribution { border-left-color: var(--color-text); }
@@ -2238,4 +2178,13 @@ figcaption.figure-caption {
 .editorial-quote > .figure-caption {
   margin-block-start: 12px;
   padding-inline-start: calc(var(--editorial-quote-inset) + var(--editorial-quote-thickness));
+}
+
+
+/* Retain the editorial reading measure when paired text stacks on tablets. */
+@media (min-width: 721px) and (max-width: 900px) {
+  #concept .editorial-cols.is-stacked .editorial-cols__col,
+  .design-response-intro.is-stacked .editorial-cols__col {
+    max-inline-size: 65ch;
+  }
 }

@@ -3,7 +3,7 @@ import { PersonalContributionLabel } from "../PersonalContributionLabel"
 import { useState } from "react"
 import { concept as c } from "../../content"
 import { useLayout } from "../../design/DesignProvider"
-import { Col, CopyBlock, Figure, FigureDivider, Grid, LabelRow, Section, Who } from "../primitives"
+import { Col, CopyBlock, EditorialColumns, Figure, FigureDivider, Grid, LabelRow, Section, Who } from "../primitives"
 
 /** 07 — Individual Design & Concept Evolution. */
 export function Concept() {
@@ -18,11 +18,9 @@ export function Concept() {
       </Grid>
       <ResearchDiagram id={c.researchToDesignDiagram} fallback={() => <Figure id={c.researchToDesignDiagram} className="diagram block" zoom />} />
 
-      <Grid className="block">
-        <Col span={textCols}>
-          <CopyBlock block={c.individual} leadClass="key-finding" />
-        </Col>
-        <Col span={rest}>
+      <EditorialColumns className="block">
+        <CopyBlock block={c.individual} leadClass="key-finding" />
+        <>
           <LabelRow label={c.modes.label} who={c.modes.who} as="h3" />
           <dl className="indexed">
             {c.modes.items.map((m) => (
@@ -32,8 +30,8 @@ export function Concept() {
               </div>
             ))}
           </dl>
-        </Col>
-      </Grid>
+        </>
+      </EditorialColumns>
 
       <div className="block">
         <LabelRow label="Original exploration screens · light and dark" who="I" as="h3" />
@@ -64,11 +62,9 @@ export function Concept() {
       </Grid>
 
       <div className="block" id={c.listeningSession.id}>
-        <Grid>
-          <Col span={textCols}>
-            <CopyBlock block={c.listeningSession} leadClass="key-finding" />
-          </Col>
-          <Col span={rest}>
+        <EditorialColumns>
+          <CopyBlock block={c.listeningSession} leadClass="key-finding" />
+          <>
             <LabelRow label={c.principles.label} who={c.principles.who} as="h3" />
             <dl className="indexed">
               {c.principles.items.map((p) => (
@@ -78,8 +74,8 @@ export function Concept() {
                 </div>
               ))}
             </dl>
-          </Col>
-        </Grid>
+          </>
+        </EditorialColumns>
         <ResearchDiagram id={c.listeningSessionDiagram} fallback={() => <Figure id={c.listeningSessionDiagram} className="diagram" zoom />} />
       </div>
 
