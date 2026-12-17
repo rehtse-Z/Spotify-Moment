@@ -46,13 +46,19 @@
 
 .collapsible-evidence .sticky-note {
   box-sizing: border-box;
-  max-inline-size: 100%;
+  inline-size: 100%;
+  max-inline-size: none;
   max-height: 25dvh;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
   scrollbar-color: #aaa transparent;
   background: #f3eaed;
+}
+
+.collapsible-evidence .figure-caption {
+  inline-size: 100%;
+  max-inline-size: none;
 }
 
 .collapsible-evidence .sticky-note:focus-visible {

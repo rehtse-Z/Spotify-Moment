@@ -1,3 +1,4 @@
+import "../../styles/concept-evolution.css"
 import { ResearchToDesign } from "./ResearchToDesign"
 import { ResearchDiagram } from "../../diagrams"
 import { PrototypeGallery } from "../PrototypeGallery"
@@ -5,7 +6,7 @@ import { PersonalContributionLabel } from "../PersonalContributionLabel"
 import { useState } from "react"
 import { concept as c } from "../../content"
 import { useLayout } from "../../design/DesignProvider"
-import { Col, CopyBlock, EditorialColumns, Figure, FigureDivider, Grid, LabelRow, Section, Who } from "../primitives"
+import { Col, CopyBlock, EditorialColumns, Figure, FigureDivider, Grid, LabelRow, Section, Text, Who } from "../primitives"
 
 /** 07 — Individual Design & Concept Evolution. */
 export function Concept() {
@@ -68,24 +69,16 @@ export function Concept() {
         <ResearchDiagram id={c.listeningSessionDiagram} fallback={() => <Figure id={c.listeningSessionDiagram} className="diagram" zoom />} />
       </div>
 
-      <div className="block">
-        <Grid>
-          <Col span={textCols}>
-            <CopyBlock block={c.evolution} />
-          </Col>
-          <Col span={rest}>
-            <ol className="pipeline">
-              {c.evolutionSteps.steps.map((s) => (
-                <li key={s.text}>
-                  <span>{s.text}</span>
-                  <span className="caption">{s.who}</span>
-                </li>
-              ))}
-            </ol>
-            <p className="caption">{c.evolutionSteps.note}</p>
-          </Col>
-        </Grid>
-        <ResearchDiagram id={c.evolutionDiagram} fallback={() => <Figure id={c.evolutionDiagram} className="diagram" zoom />} />
+      <div className="block concept-evolution">
+        <LabelRow label={c.evolution.label} who={c.evolution.who} as="h3" />
+        <EditorialColumns className="concept-evolution__intro">
+          <Text value={c.evolution.paragraphs[0]} />
+          <Text value={c.evolution.paragraphs.slice(1).join(" ")} />
+        </EditorialColumns>
+        <div className="concept-evolution__diagram">
+          <ResearchDiagram id={c.evolutionDiagram} fallback={() => <Figure id={c.evolutionDiagram} className="diagram" zoom />} />
+          <p className="caption concept-evolution__disclaimer">{c.evolutionSteps.note}</p>
+        </div>
       </div>
 
       {[c.prototypeA, c.prototypeB].map((iteration) => (

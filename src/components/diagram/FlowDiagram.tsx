@@ -54,6 +54,7 @@ export function FlowDiagram({
   exportName,
   maxNodeWidth = 340,
   compactMapping = false,
+  creditedSequence = false,
 }: {
   rows: Row[]
   title: string
@@ -61,14 +62,16 @@ export function FlowDiagram({
   exportName: string
   maxNodeWidth?: number
   compactMapping?: boolean
+  creditedSequence?: boolean
 }) {
   const { diagram: dial } = useLayout()
   const t = useTokens()
   const [ref, containerWidth] = useContainerWidth<HTMLDivElement>()
+  const compact = compactMapping || creditedSequence
   const p = {
     ...dial,
     nodeMinHeight: 0,
-    ...(compactMapping ? {
+    ...(compact ? {
       arrowLength: Math.max(24, Math.min(32, dial.arrowLength)),
       strokeWidth: Math.min(1, dial.strokeWidth),
       internalPadding: 0,
@@ -76,12 +79,13 @@ export function FlowDiagram({
   }
   const rowGap = compactMapping ? 16 : ROW_GAP
 
-  const available = Math.min(dial.diagramWidth, containerWidth || dial.diagramWidth)
+  const widthLimit = creditedSequence && containerWidth ? containerWidth : dial.diagramWidth
+  const available = Math.min(widthLimit, containerWidth || widthLimit)
   const stages = rows.flatMap((row) => row.stages)
   const labelWidth = (text: string) => (t ? measure(text, `${dial.labelSize + 1}px ${t.fontBody}`) : 0)
   // Column spacing holds the arrow (or its label) plus a gutter on each side.
   const spacing = Math.max(
-    compactMapping ? 0 : dial.nodeSpacing,
+    compact ? 0 : dial.nodeSpacing,
     p.arrowLength + 2 * p.nodeGutter,
     ...stages.flatMap((s) => [s.label, s.labelBack].map((l) => (l ? labelWidth(l) + 2 * dial.nodeGutter : 0))),
   )
@@ -106,6 +110,7 @@ export function FlowDiagram({
           s.nodes.flatMap((n) => [
             ...n.title.split(/\s+/).map((w) => measure(w, `500 ${dial.titleSize}px ${t.fontHeading}`)),
             n.eyebrow ? measure(n.eyebrow.toUpperCase(), `${dial.labelSize}px ${t.fontLabel}`, 0.06, dial.labelSize) : 0,
+            n.contributor ? measure(n.contributor.name, `400 ${dial.labelSize}px "Roboto Mono"`) + (n.contributor.personal ? 14 : 0) : 0,
           ]),
         ),
       )
@@ -215,7 +220,7 @@ export function FlowDiagram({
 
   return (
     <div ref={ref} className="d-host">
-      <DiagramSvg width={width} height={Math.max(height, 1)} maxWidth={stacked ? 420 : dial.diagramWidth} title={title} desc={desc} exportName={exportName}>
+      <DiagramSvg width={width} height={Math.max(height, 1)} maxWidth={stacked ? 420 : widthLimit} title={title} desc={desc} exportName={exportName}>
         {body}
       </DiagramSvg>
     </div>

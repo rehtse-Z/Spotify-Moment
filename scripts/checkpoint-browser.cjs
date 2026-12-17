@@ -213,6 +213,51 @@ async function go() {
         })
         assert.deepEqual(badAssets, [], 'Portfolio image loading')
       }
+      const evolution = page.locator('.concept-evolution')
+      if (await evolution.count()) {
+        await evolution.locator('.d-connector').nth(2).waitFor({state:'attached'})
+        const composition = await evolution.evaluate(el => {
+          const intro = el.querySelector('.concept-evolution__intro').getBoundingClientRect()
+          const diagram = el.querySelector('.concept-evolution__diagram').getBoundingClientRect()
+          const svg = el.querySelector('svg')
+          const nodes = [...svg.querySelectorAll('.d-node')]
+          const arrows = [...svg.querySelectorAll('.d-connector .d-path')]
+          const credit = svg.querySelector('.d-contributor__personal')
+          return {
+            gap: diagram.top - intro.bottom,
+            width: svg.getBoundingClientRect().width,
+            column: diagram.width,
+            names: nodes.map(node => node.querySelector('.d-contributor__name').textContent),
+            font: getComputedStyle(credit.nextElementSibling).fontFamily,
+            weight: getComputedStyle(credit.nextElementSibling).fontWeight,
+            pink: getComputedStyle(credit).fill,
+            headings: nodes.map(node => node.querySelector('.d-title tspan').y.baseVal[0].value),
+            arrows: arrows.map((arrow, index) => {
+              const length = arrow.getTotalLength()
+              const start = nodes[index].getBBox()
+              const end = nodes[index + 1].getBBox()
+              return [length, arrow.getPointAtLength(length / 2).x, (start.x + start.width + end.x) / 2]
+            }),
+            disclaimerBelow: el.querySelector('.concept-evolution__disclaimer').getBoundingClientRect().top >
+              el.querySelector('figcaption').getBoundingClientRect().bottom,
+            duplicated: Boolean(el.querySelector('.pipeline')),
+          }
+        })
+        assert.equal(composition.gap, 72)
+        assert.deepEqual(composition.names, ['Esther','Ruby','Ruby + Echo','Team synthesis'])
+        assert.match(composition.font, /Roboto Mono/)
+        assert.equal(composition.weight, '400')
+        assert.equal(composition.pink, 'rgb(243, 234, 237)')
+        assert.equal(composition.disclaimerBelow, true)
+        assert.equal(composition.duplicated, false)
+        assert.equal(composition.arrows.length, 3)
+        assert.ok(composition.arrows.every(([length]) => length >= 24 && length <= 32.1))
+        if (width >= 1024) {
+          assert.ok(Math.abs(composition.width - composition.column) < 0.1)
+          assert.ok(composition.headings.every(y => y === composition.headings[0]))
+          assert.ok(composition.arrows.every(([, center, expected]) => Math.abs(center - expected) < 0.1))
+        }
+      }
       const mapping = page.locator('.research-to-design')
       if (await mapping.count()) {
         await mapping.locator('.d-connector').nth(3).waitFor({state:'attached'})
@@ -415,6 +460,34 @@ async function go() {
           assert.equal(await button.getAttribute('aria-expanded'), 'false')
           await page.waitForFunction(() => location.hash === '#concept')
           assert.notEqual(await page.evaluate(() => document.activeElement?.closest('section')?.id), 'concept')
+        }
+      }
+      if ([1440, 390].includes(width)) {
+        const notes = await page.locator('.collapsible-evidence').all()
+        for (const evidence of notes) {
+          const button = evidence.locator('.collapsible-evidence__toggle')
+          await button.click()
+          const geometry = await evidence.evaluate(el => {
+            const edges = node => {
+              const box = node.getBoundingClientRect()
+              return [box.left, box.right]
+            }
+            const note = el.querySelector('.sticky-note')
+            const finding = el.closest('.tl-finding')
+            const css = getComputedStyle(note)
+            return {
+              note: edges(note), text: edges(finding.querySelector('.tl-finding__text')),
+              parent: edges(finding), caption: edges(el.querySelector('.figure-caption')),
+              box: css.boxSizing, height: css.maxHeight, overflow: css.overflowY,
+            }
+          })
+          assert.deepEqual(geometry.note, geometry.parent)
+          assert.deepEqual(geometry.note, geometry.text)
+          assert.deepEqual(geometry.caption, geometry.note)
+          assert.equal(geometry.box, 'border-box')
+          assert.equal(geometry.height, '225px')
+          assert.equal(geometry.overflow, 'auto')
+          await button.click()
         }
       }
       if (width === 390 && await page.locator('.collapsible-evidence').count()) {

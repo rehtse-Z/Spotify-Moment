@@ -290,3 +290,15 @@ first line of the prose, accounting for both the SVG viewBox and its text metric
 The rows share two text columns and one centered connector column. Arrows are
 24–32px with a thin stroke and the mapping uses 16px inter-row spacing. The
 diagram stacks under the prose at smaller widths and stays an editable SVG.
+
+## Section 07 · Concept Evolution
+
+The two text columns share one subsection heading and attribution. After a 72px
+gap, the full-width SVG presents four stages with short centered arrows and
+Roboto Mono Regular contributor names above their nodes. Esther keeps the pink
+attribution label. The attribution disclaimer sits below the figure caption.
+The sequence stacks when individual nodes no longer fit at a readable width.
+
+Section 06's collapsible evidence notes and captions take the full finding width.
+The note's 25dvh maximum includes padding and its vertical scroll stays internal.
+Theme coding boards keep their existing horizontal layout.

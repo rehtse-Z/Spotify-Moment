@@ -11,6 +11,7 @@
  * Green fills and boxed containers are replaced by hairline rules.
  * The original SVG files are kept for reference and are no longer displayed.
  */
+import { concept } from "../content/07-concept"
 import { fieldwork } from "../content/05-fieldwork"
 import type { ReactNode } from "react"
 import { DiagramFigure } from "../components/diagram/DiagramFigure"
@@ -188,20 +189,24 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
   },
 
   dConceptEvolution: {
-    note: "Individual origin → collaborative design. Based on Esther's account of collaboration · not an exhaustive assignment of individual contributions.",
+    note: "Individual origin → collaborative design. Based on Esther's account of collaboration.",
     render: () => (
       <FlowDiagram
         exportName="10-concept-evolution"
+        creditedSequence
         title="From Listening Session to Moments"
         desc="Esther: Listening Session — flexible session, multiple music sources, optional taste contribution. Ruby: Express intention — description, editable keywords and musical references. Ruby and Echo: Context suggestions — explore context from devices or apps. Team synthesis: Moments — Say it. Hear it. Keep it."
         rows={[
           {
-            stages: [
-              { nodes: [n("Listening Session", { eyebrow: "Esther", body: "Flexible session, multiple music sources, optional taste contribution." })] },
-              { link: "arrow", nodes: [n("Express intention", { eyebrow: "Ruby", body: "Description, editable keywords and musical references." })] },
-              { link: "arrow", nodes: [n("Context suggestions", { eyebrow: "Ruby + Echo", body: "Explore context from devices or apps." })] },
-              { link: "arrow", nodes: [n("Moments", { eyebrow: "Team synthesis", body: "Say it. Hear it. Keep it.", emphasis: true })] },
-            ],
+            stages: concept.evolutionSteps.steps.map((step, index) => ({
+              link: index ? "arrow" as const : undefined,
+              nodes: [{
+                title: step.title,
+                contributor: { name: step.who, personal: step.personal },
+                body: step.body,
+                emphasis: index === concept.evolutionSteps.steps.length - 1,
+              }],
+            })),
           },
         ]}
       />

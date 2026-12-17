@@ -91,6 +91,8 @@ export function useContainerWidth<T extends HTMLElement>() {
 export interface NodeSpec {
   /** Small mono label above the title. Optional. */
   eyebrow?: string
+  /** A source credit above the title, optionally using the personal attribution color. */
+  contributor?: { name: string; personal?: boolean }
   title: string
   /** Wrapped secondary text. Optional. */
   body?: string
@@ -118,10 +120,10 @@ export interface NodeLayout {
 /** Lays out one node. `width` defaults to the DialKit node width. */
 export function layoutNode(spec: NodeSpec, x: number, y: number, p: DiagramParams, t: Tokens, width = p.nodeWidth): NodeLayout {
   const top = y
-  const eyebrow = spec.eyebrow ? top + p.labelSize : top
+  const eyebrow = spec.contributor ? top + p.labelSize + 2 : spec.eyebrow ? top + p.labelSize : top
   const titleLines = wrap(spec.title, width, `500 ${p.titleSize}px ${t.fontHeading}`)
   const tlh = p.titleSize * 1.22
-  const firstTitle = spec.eyebrow ? eyebrow + p.titleSize * 1.55 : top + p.titleSize * 0.95
+  const firstTitle = spec.eyebrow || spec.contributor ? eyebrow + p.titleSize * 1.55 : top + p.titleSize * 0.95
   const title = titleLines.map((_, i) => firstTitle + i * tlh)
   const lastTitle = title.at(-1)!
   const lh = p.bodySize * 1.45
@@ -151,6 +153,27 @@ export function DNode({ n, p, id }: { n: NodeLayout; p: DiagramParams; id?: stri
   const { spec, x } = n
   return (
     <g className="d-node" data-block={id}>
+      {spec.contributor && (
+        <g className="d-contributor">
+          {spec.contributor.personal && (
+            <rect
+              className="d-contributor__personal"
+              x={x}
+              y={n.y}
+              width={measure(spec.contributor.name, `400 ${p.labelSize}px "Roboto Mono"`) + 14}
+              height={p.labelSize + 8}
+            />
+          )}
+          <text
+            className="d-contributor__name"
+            x={x + (spec.contributor.personal ? 7 : 0)}
+            y={n.lineYs.eyebrow}
+            style={{ fontSize: p.labelSize }}
+          >
+            {spec.contributor.name}
+          </text>
+        </g>
+      )}
       {spec.eyebrow && (
         <text className="d-eyebrow" x={x} y={n.lineYs.eyebrow} style={{ fontSize: p.labelSize }}>
           {spec.eyebrow}

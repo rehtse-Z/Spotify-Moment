@@ -111,7 +111,8 @@ export const concept = {
     label: "Concept Evolution",
     who: "I + TEAM",
     paragraphs: [
-      "As our team developed the Listening Session concept further, its focus expanded beyond combining music sources. We began exploring how listeners could express their intentions, refine the system's interpretation, and preserve the personal meaning of a listening experience.",
+      "As our team developed the Listening Session concept further, its focus expanded beyond combining music sources.",
+      "We began exploring how listeners could express their intentions, refine the system's interpretation, and preserve the personal meaning of a listening experience.",
       "The resulting concept evolved into Moments.",
     ],
   } satisfies Block,
@@ -120,10 +121,10 @@ export const concept = {
   evolutionSteps: {
     note: "Attribution is not exhaustive. Individual contributions to the final UI are not fully documented, and no contribution should be inferred as absent.",
     steps: [
-      { who: "Esther", text: "Initial concept: Listening Session" },
-      { who: "Ruby", text: "Descriptive prompt, editable keywords and references" },
-      { who: "Ruby + Echo", text: "Contextual suggestions" },
-      { who: "TEAM", text: "Synthesized into Moments" },
+      { who: "Esther", title: "Listening Session", body: "Flexible session, multiple music sources, optional taste contribution.", personal: true },
+      { who: "Ruby", title: "Express intention", body: "Descriptive prompt, editable keywords and musical references." },
+      { who: "Ruby + Echo", title: "Context suggestions", body: "Explore contextual suggestions from devices or apps." },
+      { who: "Team synthesis", title: "Moments", body: "Say it. Hear it. Keep it." },
     ],
   },
 

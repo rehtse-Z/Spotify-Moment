@@ -1,0 +1,30 @@
+.concept-evolution__intro {
+  margin-block-start: var(--space-heading);
+}
+
+.concept-evolution__diagram {
+  margin-block-start: 72px;
+}
+
+.concept-evolution__diagram > .figure {
+  margin: 0;
+}
+
+.concept-evolution__disclaimer {
+  margin-block-start: var(--space-tight);
+}
+
+.d-svg .d-contributor__name {
+  fill: var(--color-text-secondary);
+  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+.d-contributor__personal {
+  fill: var(--sticky-note-bg, #f3eaed);
+}
+
+.d-svg .d-contributor__personal + .d-contributor__name {
+  fill: var(--contribution-text, var(--color-text));
+}
