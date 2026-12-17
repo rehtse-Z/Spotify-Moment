@@ -194,7 +194,7 @@ export function Synthesis() {
 
       <Grid className="block">
         <Col span={textCols} id={c.supporting.id}>
-          <CopyBlock block={c.supporting} leadClass="key-finding" />
+          <CopyBlock block={c.supporting} leadClass="key-finding key-finding--supporting" />
         </Col>
         <Col span={rest}>
           <div className="label">Supporting research directions (not a fourth core theme)</div>

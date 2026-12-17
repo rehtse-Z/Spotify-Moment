@@ -177,9 +177,19 @@ img {
 :root { --color-section-heading: #111111; }
 
 .section__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
   font-size: var(--t-section);
   line-height: var(--lh-section);
   letter-spacing: var(--ls-section);
+  color: var(--color-section-heading);
+}
+.section__title .section__number {
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  font-weight: 400;
+  letter-spacing: var(--tracking-label);
   color: var(--color-section-heading);
 }
 
@@ -191,6 +201,7 @@ img {
 .lead {
   font-size: var(--t-lead);
   line-height: var(--lh-lead);
+  margin-bottom: var(--space-heading);
 }
 
 .label {
@@ -400,15 +411,19 @@ ul.plain li::before {
 .copy .key-finding {
   margin-bottom: var(--space-heading);
 }
+/* Narrative hierarchy (Esther, 2026-12-17, layout audit): supporting findings and
+   reflections step down to the heading role, so Section 06–08 findings lead. */
+.key-finding--supporting {
+  font-size: var(--t-heading);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--ls-heading);
+}
 .copy + .copy {
   margin-top: var(--space-block);
 }
 .aside {
   border-left: var(--divider-thickness) solid var(--color-text);
   padding-left: 1.2em;
-}
-.lead {
-  margin-bottom: var(--space-heading);
 }
 
 .tags {
@@ -775,7 +790,8 @@ ul.plain li::before {
 
 .facts__lead {
   font-weight: 600;
-  margin-bottom: 0.3em;
+  margin-bottom: var(--space-tight);
+  max-width: var(--measure);
 }
 /* ── 03 Context ───────────────────────────────────────────────── */
 
@@ -1550,18 +1566,7 @@ ul.plain li::before {
   }
 }
 
-.section__title {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6em;
-}
-.section__title .section__number {
-  font-family: var(--font-label);
-  font-size: var(--size-label);
-  font-weight: 500;
-  color: var(--color-section-heading);
-  transform: translateY(-0.4em);
-}
+
 
 /* Dev-only missing-asset placeholders stay compact. */
 .figure--missing {
@@ -1637,12 +1642,6 @@ ul.plain li::before {
 .overview-v__item dd p {
   text-wrap: pretty;
 }
-.overview-v__item dd p + p {
-  margin-top: 0.8em;
-}
-.overview-v__item .label-row {
-  margin-bottom: 0.6em;
-}
 
 /* Prototype gallery on the three-column grid (4 | 4 | 4): each screen starts on the
    same axis as the three-column comparisons above and below it. */
@@ -1698,7 +1697,7 @@ ul.plain li::before {
 
 /* ── Native SVG diagrams (components/diagram) ─────────────────────
    Monochrome: ink for emphasis, secondary grey for structure. */
-.diagram--native { max-width: none; }
+.diagram--native { max-width: none; margin-block: var(--space-block); }
 .d-host { width: 100%; }
 .d-wrap { width: 100%; }
 .d-svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -1729,7 +1728,6 @@ ul.plain li::before {
   cursor: pointer;
 }
 .diagram--native figcaption { margin-top: 20px; }
-.overview-v__item .label-row { justify-content: flex-start; gap: 0.75em; }
 
 /* ── 04 · Turning points, refined typography (Esther, 2026-12-17) ──
    Three text columns now take the full width so each holds ~7–8 words a
@@ -1933,12 +1931,11 @@ ul.plain li::before {
 /* ── PersonalContributionLabel (components/PersonalContributionLabel.tsx) ──
    One attribution mark, placed right after a heading (never pushed to the far
    edge). Background is the sticky-note token, so DialKit changes both at once. */
-.label-row,
-.overview-v__item .label-row {
+.label-row {
   justify-content: flex-start;
   align-items: center;
   gap: var(--contribution-gap);
-  margin-bottom: 0.75em;
+  margin-bottom: var(--space-tight);
   min-height: calc(var(--contribution-size) * 1.2 + 2 * var(--contribution-pad-y));
 }
 .label-row .label,
@@ -1963,10 +1960,9 @@ ul.plain li::before {
   vertical-align: 0.15em;
 }
 .turning-point__head .contribution-label { align-self: center; }
-.contribution-legend { margin: 0 0 var(--space-block); }
-.contribution-legend .contribution-label { margin-inline: 0 0.15em; }
 /* Two block lines, left-aligned, 8px apart (Esther, 2026-12-17). */
-.contribution-legend { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
+.contribution-legend { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-tight); text-align: left; margin: 0 0 var(--space-block); }
+.contribution-legend .contribution-label { margin-inline: 0 0.15em; }
 .contribution-legend > p { margin: 0; }
 /* The Translation Gap note sits beside its text only when 3 columns fit there. */
 @media (max-width: 1024px) {
@@ -2079,13 +2075,11 @@ ul.plain li::before {
 .provenance--original::before { background: var(--color-text); }
 .implication,
 .contribution { border-left-color: var(--color-text); }
-.section__title .section__number { transform: none; align-self: baseline; font-weight: 400; }
 
 /* Reading measure: long copy is held to a comfortable line (~66 characters,
    roughly 11–13 words); narrow columns keep their own width. */
 .copy p,
-.copy .lead,
-.facts__lead { max-width: var(--measure); }
+.copy .lead { max-width: var(--measure); }
 .copy p, .facts__lead, .copy .lead { text-wrap: pretty; }
 .key-finding, .key-statement { text-wrap: balance; }
 
@@ -2099,7 +2093,6 @@ strong, b { font-weight: 600; }
 .d-outline--emphasis { stroke: var(--color-text); }
 .d-body--ink { fill: var(--color-text) !important; }
 .figure__note { display: block; margin-top: 2px; }
-.diagram--native { margin-block: var(--space-block); }
 
 /* Reading measure everywhere in the case study: running text never runs wider
    than ~40em (about 11–13 words a line), whatever column it sits in.

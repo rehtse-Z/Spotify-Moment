@@ -11,7 +11,7 @@ export function Reflection() {
     <Section meta={c.section}>
       <Grid className="block">
         <Col span={textCols}>
-          <CopyBlock block={c.learned} leadClass="key-finding" />
+          <CopyBlock block={c.learned} leadClass="key-finding key-finding--supporting" />
         </Col>
       </Grid>
 
@@ -20,7 +20,7 @@ export function Reflection() {
           <div key={f.label} className="block">
             <Grid>
               <Col span={textCols}>
-                <CopyBlock block={f} leadClass="key-finding" />
+                <CopyBlock block={f} leadClass="key-finding key-finding--supporting" />
               </Col>
             </Grid>
             <ResearchDiagram id={f.diagram!} fallback={() => <Figure id={f.diagram!} className="diagram" zoom />} />
@@ -28,7 +28,7 @@ export function Reflection() {
         ) : (
           <Grid key={f.label} className="block">
             <Col span={textCols}>
-              <CopyBlock block={f} leadClass="key-finding" />
+              <CopyBlock block={f} leadClass="key-finding key-finding--supporting" />
             </Col>
             <Col span={rest}>{f.diagram && <ResearchDiagram id={f.diagram} fallback={() => <Figure id={f.diagram!} className="diagram" zoom />} />}</Col>
           </Grid>

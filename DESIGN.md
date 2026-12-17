@@ -79,7 +79,13 @@ block inside a subsection, section header → content), subsection 80 (a new sub
 Sections keep 96px padding and the divider.
 
 **Narrative weight.** Section 06 theme findings are statements (28); supporting evidence steps
-down through heading, body and caption. Hierarchy comes from scale and space only.
+down through heading, body and caption. Section 06–08 findings and decisions keep the finding
+role (22). Supporting findings (06 "Supporting finding") and the Section 09 reflections use
+`key-finding--supporting`, the heading role (18), so they read below the core findings. The
+Section 09 closing question stays a statement. Hierarchy comes from scale and space only.
+
+**One rule per selector.** Type, spacing and measure live in one declaration per class
+(duplicates merged 2026-12-17). Labels sit `--space-tight` (8) above what they label.
 
 ## Two-column editorial text (Esther, 2026-12-17)
 
