@@ -9,57 +9,6 @@
   --bp-tablet: 1024px;
 }
 
-/* ── Editorial system (Esther, 2026-12-17, layout audit; DESIGN.md "Editorial system")
-   Type roles: one size per semantic level, from DialKit Typography. Line height and
-   tracking follow the role, never the component. Neighbouring roles differ at a squint:
-   48 → 36 → 28 → 22 → 18 → 16 → 12 → 11. */
-:root {
-  --t-display: var(--size-display);
-  --t-section: var(--size-section);
-  --t-statement: var(--size-statement);
-  --t-finding: var(--size-key);
-  --t-heading: var(--size-heading);
-  --t-lead: var(--size-lead);
-  --lh-display: 1.05;
-  --lh-section: 1.15;
-  --lh-statement: 1.2;
-  --lh-finding: 1.3;
-  --lh-heading: 1.4;
-  --lh-lead: 1.55;
-  --ls-display: -0.03em;
-  --ls-section: -0.02em;
-  --ls-statement: -0.015em;
-  --ls-finding: -0.01em;
-  --ls-heading: -0.005em;
-
-  /* Editorial grid: one column of the 12-column page grid, and the text measures
-     built from it (Global Layout → readingSpan, twoColumnSpan). */
-  --grid-col: calc((min(100vw, var(--content-max-width)) - 2 * var(--page-margin) - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns));
-  --measure: calc(var(--grid-col) * var(--reading-span) + var(--grid-gutter) * (var(--reading-span) - 1));
-  --measure-statement: calc(var(--grid-col) * 7 + var(--grid-gutter) * 6);
-  /* Two-column text and 2-up grids: columns 1–5 | 7–11 by default. */
-  --ed-w: calc(var(--grid-col) * var(--ed-span) + var(--grid-gutter) * (var(--ed-span) - 1));
-  --ed-gap: calc(var(--grid-col) + var(--grid-gutter) * 2);
-}
-/* Small screens keep five distinct levels instead of collapsing them. */
-@media (max-width: 720px) {
-  :root {
-    --t-display: calc(var(--size-display) * 0.71);
-    --t-section: calc(var(--size-section) * 0.78);
-    --t-statement: calc(var(--size-statement) * 0.86);
-    --t-finding: calc(var(--size-key) * 0.91);
-  }
-}
-@media (max-width: 900px) {
-  :root { --measure: 100%; --measure-statement: 100%; }
-}
-
-/* Role classes. Components use these sizes through the --t-* tokens. */
-.t-display, .t-section, .t-statement, .t-finding, .t-heading {
-  font-family: var(--font-heading);
-  font-weight: var(--weight-heading);
-}
-
 *,
 *::before,
 *::after {
@@ -165,32 +114,28 @@ img {
 .reflection__title {
   font-family: var(--font-heading);
   font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking);
+  line-height: var(--line-height-heading);
 }
 
 .display {
-  font-size: var(--t-display);
-  line-height: var(--lh-display);
-  letter-spacing: var(--ls-display);
+  font-size: var(--size-display);
 }
 
 /* Section heading colour token: number and title of all nine sections (Esther, 2026-12-17). */
 :root { --color-section-heading: #111111; }
 
 .section__title {
-  font-size: var(--t-section);
-  line-height: var(--lh-section);
-  letter-spacing: var(--ls-section);
+  font-size: var(--size-section);
   color: var(--color-section-heading);
 }
 
 .h3 {
-  font-size: var(--t-heading);
-  line-height: var(--lh-heading);
+  font-size: calc(var(--size-body) * 1.15);
 }
 
 .lead {
-  font-size: var(--t-lead);
-  line-height: var(--lh-lead);
+  font-size: calc(var(--size-body) * 1.12);
 }
 
 .label {
@@ -200,7 +145,7 @@ img {
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   line-height: 1.3;
-  margin-bottom: var(--space-tight);
+  margin-bottom: 0.6em;
 }
 
 .caption,
@@ -216,7 +161,7 @@ figcaption {
 }
 
 p + p {
-  margin-top: var(--space-paragraph);
+  margin-top: 0.9em;
 }
 
 /* ── Attribution tags ─────────────────────────────────────────── */
@@ -319,7 +264,7 @@ p + p {
 }
 
 .section__head {
-  margin-bottom: var(--space-block);
+  margin-bottom: calc(var(--section-padding-y) * 0.5);
 }
 .section__title-row {
   display: flex;
@@ -334,9 +279,8 @@ p + p {
   color: var(--color-text-secondary);
 }
 
-/* Subsections are separated by --space-subsection; blocks inside one by --space-block. */
 .block + .block {
-  margin-top: var(--space-subsection);
+  margin-top: calc(var(--section-padding-y) * 0.6);
 }
 
 .stack > * + * {
@@ -388,33 +332,30 @@ ul.plain li::before {
 .moments-name {
   font-family: var(--font-heading);
   font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking);
+  line-height: var(--line-height-heading);
 }
-.key-statement,
-.moments-name {
-  font-size: var(--t-statement);
-  line-height: var(--lh-statement);
-  letter-spacing: var(--ls-statement);
-  max-width: var(--measure-statement);
+.key-statement {
+  font-size: var(--size-section);
+  max-width: 22em;
 }
 .key-finding {
-  font-size: var(--t-finding);
-  line-height: var(--lh-finding);
-  letter-spacing: var(--ls-finding);
-  max-width: var(--measure-statement);
-  margin-bottom: var(--space-heading);
+  font-size: var(--size-key);
+  max-width: 24em;
+  margin-bottom: 0.6em;
 }
 .copy .key-finding {
-  margin-bottom: var(--space-heading);
+  margin-bottom: 0.5em;
 }
 .copy + .copy {
-  margin-top: var(--space-block);
+  margin-top: 2.4em;
 }
 .aside {
   border-left: var(--divider-thickness) solid var(--color-text);
   padding-left: 1.2em;
 }
 .lead {
-  margin-bottom: var(--space-heading);
+  margin-bottom: 0.6em;
 }
 
 .tags {
@@ -802,14 +743,12 @@ ul.plain li::before {
 }
 .stage__name {
   font-family: var(--font-heading);
-  font-size: var(--t-heading);
-  line-height: var(--lh-heading);
-  font-weight: var(--weight-heading);
-  margin: var(--space-tight) 0;
+  font-size: calc(var(--size-body) * 1.25);
+  margin: 0.2em 0;
 }
 .stage__tagline {
-  font-weight: 500;
-  margin-bottom: var(--space-tight);
+  font-weight: 600;
+  margin-bottom: 0.5em;
 }
 
 /* ── 04 Turning points ────────────────────────────────────────── */
@@ -863,9 +802,8 @@ ul.plain li::before {
 }
 .participant__title {
   font-family: var(--font-heading);
-  font-size: var(--t-heading);
-  line-height: var(--lh-heading);
-  margin-block: var(--space-tight);
+  font-size: calc(var(--size-body) * 1.15);
+  margin-block: 0.2em 0.5em;
 }
 
 /* ── 06 Synthesis ─────────────────────────────────────────────── */
@@ -941,9 +879,7 @@ ul.plain li::before {
 }
 .code__name {
   font-family: var(--font-heading);
-  font-size: var(--t-heading);
-  line-height: var(--lh-heading);
-  font-weight: var(--weight-heading);
+  font-size: calc(var(--size-body) * 1.2);
 }
 .code__id {
   display: block;
@@ -953,7 +889,7 @@ ul.plain li::before {
   color: var(--color-accent-text);
 }
 .code__gist {
-  margin-block: var(--space-tight) var(--space-heading);
+  margin-block: 0.5em 0.8em;
 }
 .code dl {
   display: grid;
@@ -968,18 +904,17 @@ ul.plain li::before {
   color: var(--color-text-secondary);
 }
 
-/* Section 06 themes are the primary findings of the study: statement size
-   (Esther, 2026-12-17, layout audit: narrative hierarchy). */
 .themes {
   display: flex;
   flex-direction: column;
-  gap: var(--space-subsection);
+  gap: calc(var(--section-padding-y) * 0.5);
+}
+.theme {
+  /* rule removed 2026-12-17: whitespace carries structure (DESIGN.md) */
+  padding-top: 1em;
 }
 .theme .key-finding {
-  font-size: var(--t-statement);
-  line-height: var(--lh-statement);
-  letter-spacing: var(--ls-statement);
-  margin-bottom: var(--space-block);
+  margin-bottom: 1em;
 }
 .implication {
   margin-top: 1.2em;
@@ -1003,34 +938,34 @@ ul.plain li::before {
    sized by content or state. Hierarchy by type, scale and space only: no
    cards, fills, shadows or extra rules. */
 .topline { margin-top: 1.6em; }
-.tl-group + .tl-group { margin-top: var(--space-subsection); }
-.tl-group > .label-row, .tl-group > .label { margin-bottom: var(--space-paragraph); }
+.tl-group + .tl-group { margin-top: var(--tl-group-gap); }
+.tl-group > .label-row, .tl-group > .label { margin-bottom: calc(var(--tl-heading-gap) * 2); }
 
 /* Findings: shared rows (heading track, content track) through subgrid. */
 .tl-findings {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: var(--grid-gutter);
+  column-gap: var(--tl-gutter);
   align-items: start;
 }
-.tl-category { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--space-heading); min-width: 0; }
+.tl-category { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--tl-heading-gap); min-width: 0; }
 .tl-category__name {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--t-finding);
+  font-size: var(--tl-category-size);
   font-weight: var(--tl-category-weight);
-  line-height: var(--lh-finding);
-  letter-spacing: var(--ls-finding);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
-.tl-category__items { display: grid; row-gap: var(--space-paragraph); margin: 0; align-content: start; padding-right: var(--grid-gutter); }
+.tl-category__items { display: grid; row-gap: var(--tl-finding-gap); margin: 0; align-content: start; }
 .tl-finding { display: grid; row-gap: 6px; }
 .tl-finding__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--t-heading);
+  font-size: var(--tl-title-size);
   font-weight: var(--tl-title-weight);
-  line-height: var(--lh-heading);
-  letter-spacing: var(--ls-heading);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 .tl-finding__ref { display: block; margin: 0 0 4px; }
@@ -1042,7 +977,7 @@ ul.plain li::before {
   color: var(--color-text-secondary);
   text-wrap: pretty;
 }
-.tl-note { margin-top: var(--space-paragraph); }
+.tl-note { margin-top: calc(var(--tl-heading-gap) * 2); }
 
 /* Recommendations: 2 × 2, id then title, shared rows. */
 .tl-recs {
@@ -1050,9 +985,9 @@ ul.plain li::before {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: var(--ed-w) var(--ed-w);
-  column-gap: var(--ed-gap);
-  row-gap: var(--space-block);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--tl-gutter);
+  row-gap: calc(var(--tl-finding-gap) * 2);
 }
 .tl-rec { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 10px; min-width: 0; }
 .tl-rec__id {
@@ -1062,16 +997,17 @@ ul.plain li::before {
   color: var(--color-text-secondary);
 }
 .tl-rec__title {
+  max-width: 18em;
   font-family: var(--font-heading);
-  font-size: var(--t-statement);
+  font-size: var(--tl-rec-size);
   font-weight: var(--tl-rec-weight);
-  line-height: var(--lh-statement);
-  letter-spacing: var(--ls-statement);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 @media (max-width: 900px) {
-  .tl-findings { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-block); }
+  .tl-findings { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--tl-finding-gap) * 2); }
   .tl-category { grid-row: auto; grid-template-rows: none; }
 }
 @media (max-width: 640px) {
@@ -1192,6 +1128,9 @@ ul.plain li::before {
 
 /* ── 08 Design response ───────────────────────────────────────── */
 
+.moments-name {
+  font-size: var(--size-display);
+}
 .scenario {
   border-left: var(--divider-thickness) solid var(--color-text);
   padding-left: 1.2em;
@@ -1202,15 +1141,18 @@ ul.plain li::before {
 .touchpoints {
   display: flex;
   flex-direction: column;
-  gap: var(--space-subsection);
+  gap: calc(var(--section-padding-y) * 0.5);
+}
+.touchpoint {
+  /* rule removed 2026-12-17: whitespace carries structure (DESIGN.md) */
+  padding-top: 1em;
 }
 .touchpoint__name {
   font-family: var(--font-heading);
-  font-size: var(--t-statement);
+  font-size: var(--size-section);
   font-weight: var(--weight-heading);
-  line-height: var(--lh-statement);
-  letter-spacing: var(--ls-statement);
-  margin-bottom: var(--space-heading);
+  line-height: 1;
+  margin-bottom: 0.3em;
 }
 .flow-strip {
   overflow-x: auto;
@@ -1283,7 +1225,8 @@ ul.plain li::before {
   color: var(--color-text-secondary);
 }
 .annotation .key-finding {
-  margin-top: var(--space-tight);
+  font-size: calc(var(--size-key) * 0.8);
+  margin-top: 0.4em;
 }
 .contribution {
   margin-block: 1.2em;
@@ -1500,7 +1443,20 @@ ul.plain li::before {
   .grid > .col {
     grid-column: 1 / -1;
   }
-  /* Type roles scale in the :root tokens above; nothing is resized here. */
+  .display,
+  .moments-name {
+    font-size: min(var(--size-display), 10vw);
+  }
+  .section__title,
+  .key-statement,
+  .touchpoint__name {
+    font-size: min(var(--size-section), 7vw);
+  }
+  .key-finding,
+  .turning-point__title,
+  .stats__value {
+    font-size: min(var(--size-key), 6vw);
+  }
   .section {
     padding-block: min(var(--section-padding-y), 56px);
   }
@@ -1622,14 +1578,13 @@ ul.plain li::before {
   gap: 0.75em;
   font-size: var(--size-caption);
   font-weight: 400;
-  margin: 0 0 var(--space-block);
+  margin: 0 0 calc(var(--ov-block-gap) * 0.75);
 }
-/* Two-column text on the editorial grid: columns 1–5 | 7–11. */
 .overview-v__grid {
   display: grid;
-  grid-template-columns: var(--ed-w) var(--ed-w);
-  column-gap: var(--ed-gap);
-  row-gap: var(--space-block);
+  grid-template-columns: var(--ov-left) var(--ov-right);
+  column-gap: var(--ov-col-gap);
+  row-gap: var(--ov-block-gap);
   align-items: start;
   margin: 0;
 }
@@ -1648,6 +1603,7 @@ ul.plain li::before {
 .overview-v__item > dt, .overview-v__item > dd { min-width: 0; }
 .overview-v__item dd {
   margin: 0;
+  max-width: var(--ov-text-width);
 }
 .overview-v__item dd p {
   text-wrap: pretty;
@@ -1660,7 +1616,7 @@ ul.plain li::before {
 }
 
 .gallery {
-  margin: var(--space-subsection) auto var(--gallery-space-below);
+  margin: var(--gallery-space-above) auto var(--gallery-space-below);
   max-width: var(--gallery-width);
 }
 .gallery__screens {
@@ -1687,8 +1643,9 @@ ul.plain li::before {
 }
 .gallery__label {
   font-family: var(--font-heading);
-  font-size: var(--size-body);
+  font-size: calc(var(--size-body) * 1.06);
   font-weight: 500;
+  letter-spacing: -0.01em;
 }
 .gallery__caption {
   margin-top: 28px;
@@ -1838,10 +1795,10 @@ ul.plain li::before {
   font-family: var(--font-heading);
   overflow-wrap: anywhere;
   flex: 0 1 auto;
-  font-size: var(--t-statement);
-  font-weight: var(--weight-heading);
-  line-height: var(--lh-statement);
-  letter-spacing: var(--ls-statement);
+  font-size: var(--tp-title-size);
+  font-weight: var(--tp-title-weight);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .turning-point__steps {
@@ -1852,18 +1809,19 @@ ul.plain li::before {
   padding-top: 0;
 }
 .turning-point__steps dt.label {
-  font-family: var(--font-label);
-  font-size: var(--size-label);
-  letter-spacing: var(--tracking-label);
+  font-family: "Geist Mono", var(--font-label);
+  font-size: var(--tp-label-size);
+  letter-spacing: 0.06em;
   color: var(--color-text-secondary);
-  margin-bottom: var(--space-tight);
+  margin-bottom: 0.7em;
 }
 .turning-point__steps dd {
   margin: 0;
   max-width: var(--tp-measure);
-  font-size: var(--size-body);
+  font-size: var(--tp-body-size);
   font-weight: 400;
-  line-height: var(--line-height);
+  line-height: var(--tp-body-lh);
+  letter-spacing: var(--tp-body-ls);
   color: var(--color-text);
   text-wrap: pretty;
 }
@@ -1874,7 +1832,7 @@ ul.plain li::before {
   max-width: 560px;
 }
 @media (max-width: 900px) {
-
+  .turning-point__title { font-size: min(var(--tp-title-size), 6.4vw); }
   .turning-point__steps { grid-template-columns: 1fr; row-gap: 24px; }
 }
 
@@ -1975,7 +1933,7 @@ ul.plain li::before {
   vertical-align: 0.15em;
 }
 .turning-point__head .contribution-label { align-self: center; }
-.contribution-legend { margin: 0 0 var(--space-block); }
+.contribution-legend { margin: 0 0 var(--ov-block-spacing, 48px); }
 .contribution-legend .contribution-label { margin-inline: 0 0.15em; }
 /* Two block lines, left-aligned, 8px apart (Esther, 2026-12-17). */
 .contribution-legend { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
@@ -2031,7 +1989,7 @@ ul.plain li::before {
 .fs__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--t-display);
+  font-size: var(--fs-title);
   font-weight: 500;
   line-height: var(--fs-title-lh);
   letter-spacing: var(--fs-title-ls);
@@ -2078,7 +2036,7 @@ ul.plain li::before {
   .fs__index .fs__meta, .fs__index .fs__stats { column-gap: 24px; }
 }
 @media (max-width: 720px) {
-
+  .fs__title { font-size: min(var(--fs-title), 9vw); }
   .fs__meta, .fs__stats { grid-template-columns: 1fr 1fr; }
 }
 
@@ -2099,7 +2057,7 @@ ul.plain li::before {
    roughly 11–13 words); narrow columns keep their own width. */
 .copy p,
 .copy .lead,
-.facts__lead { max-width: var(--measure); }
+.facts__lead { max-width: 38em; }
 .copy p, .facts__lead, .copy .lead { text-wrap: pretty; }
 .key-finding, .key-statement { text-wrap: balance; }
 
@@ -2118,7 +2076,7 @@ strong, b { font-weight: 600; }
 /* Reading measure everywhere in the case study: running text never runs wider
    than ~40em (about 11–13 words a line), whatever column it sits in.
    Product UI reconstructions and sticky notes keep their own measure. */
-.section :where(p, dd):not(.reconstruction *, .sticky-note *, .phone-ui *, .stats *, .fs__stats *) { max-width: var(--measure); }
+.section :where(p, dd):not(.reconstruction *, .sticky-note *, .phone-ui *, .stats *, .fs__stats *) { max-width: 40em; }
 
 /* Narrow multi-column text: keep ~7–8 words a line or stack. */
 @media (max-width: 1100px) {
@@ -2161,13 +2119,14 @@ html { font-synthesis: none; }
    Stacking is driven by the component (DialKit breakpoint). */
 .editorial-cols {
   display: grid;
-  grid-template-columns: var(--ed-w) var(--ed-w);
-  column-gap: var(--ed-gap);
-  row-gap: var(--grid-gutter);
+  grid-template-columns: minmax(0, var(--ed-left, 1fr)) minmax(0, var(--ed-right, 1fr));
+  column-gap: var(--ed-gutter, 120px);
+  row-gap: var(--grid-gutter, 24px);
   align-items: start;
   justify-content: start;
+  max-width: calc(var(--ed-col-max, 440px) * 2 + var(--ed-gutter, 120px));
 }
-.editorial-cols.is-stacked { grid-template-columns: minmax(0, 1fr); max-width: 100%; row-gap: var(--space-block); }
+.editorial-cols.is-stacked { grid-template-columns: minmax(0, 1fr); max-width: var(--ed-col-max, 440px); row-gap: calc(var(--section-padding-y, 96px) * 0.4); }
 .editorial-cols__col { min-width: 0; }
 .editorial-cols__col :where(p, dd, li) { max-width: none; }
 
