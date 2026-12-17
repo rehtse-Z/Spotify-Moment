@@ -80,6 +80,16 @@ async function go() {
         })
         assert.deepEqual(badAssets, [], 'Portfolio image loading')
       }
+      const captionWidths = await page.locator('#design-response .device').evaluateAll(figures =>
+        figures.flatMap(figure => {
+          const caption = figure.querySelector('.figure-caption')
+          const frame = figure.querySelector('.figure__frame')
+          return caption && frame && frame.getBoundingClientRect().width > 0
+            ? [Math.abs(caption.getBoundingClientRect().width - frame.getBoundingClientRect().width)]
+            : []
+        }),
+      )
+      assert.ok(captionWidths.length > 0 && captionWidths.every(diff => diff < 1), 'Prototype captions align to the screens')
       if (width === 1440 && editor) await page.locator('.dk-shell__search').waitFor({ state: 'attached' })
       if (width === 1440 && !editor) assert.equal(await page.locator('.dk-shell__search').count(), 0)
       if (await page.locator('.toc').count()) {

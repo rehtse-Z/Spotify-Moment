@@ -278,6 +278,10 @@ p + p {
 /* ── Header / footer ──────────────────────────────────────────── */
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-bg);
   border-bottom: var(--divider-thickness) solid var(--color-divider);
 }
 .site-header__inner {
@@ -583,7 +587,7 @@ ul.plain li::before {
   height: 0.55em;
   margin-right: 0.45em;
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--color-text);
 }
 .provenance--diagram::before,
 .provenance--reconstruction::before {
@@ -812,18 +816,6 @@ ul.plain li::before {
 
 /* ── 04 Turning points ────────────────────────────────────────── */
 
-.turning-point__steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--grid-gutter);
-}
-.turning-point__steps > div {
-  /* rule removed 2026-12-17: whitespace carries structure (DESIGN.md) */
-  padding-top: 0.6em;
-}
-.turning-point__changed dd {
-  font-weight: 600;
-}
 .refs a {
   margin-right: 0.8em;
 }
@@ -1423,12 +1415,6 @@ ul.plain li::before {
 
 /* ── Header nav (01–09) ───────────────────────────────────────── */
 
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--color-bg);
-}
 .site-header__case {
   font-weight: 400;
   color: var(--color-text-secondary);
@@ -1494,7 +1480,6 @@ ul.plain li::before {
 
 
 
-  .turning-point__steps,
   .participants,
   .moody__grid,
   .library-groups {
@@ -1773,11 +1758,9 @@ ul.plain li::before {
   text-wrap: balance;
 }
 .turning-point__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--tp-col-gap);
-}
-.turning-point__steps > div {
-  border-top: 0;
-  padding-top: 0;
 }
 .turning-point__steps dt.label {
   font-family: var(--font-label);
@@ -1800,10 +1783,6 @@ ul.plain li::before {
 }
 .turning-point__evidence {
   max-width: 560px;
-}
-@media (max-width: 900px) {
-
-  .turning-point__steps { grid-template-columns: 1fr; row-gap: 24px; }
 }
 
 
@@ -2012,7 +1991,6 @@ ul.plain li::before {
 .stage__num,
 .participant__id,
 .code__id { color: var(--color-text-secondary); }
-.provenance--original::before { background: var(--color-text); }
 .implication,
 .contribution { border-left-color: var(--color-text); }
 
@@ -2187,4 +2165,11 @@ figcaption.figure-caption {
   .design-response-intro.is-stacked .editorial-cols__col {
     max-inline-size: 65ch;
   }
+}
+
+/* Prototype captions take the width of the screen, including in scroll strips. */
+#design-response .device > .figure-caption {
+  inline-size: 0;
+  min-inline-size: 100%;
+  max-inline-size: none;
 }

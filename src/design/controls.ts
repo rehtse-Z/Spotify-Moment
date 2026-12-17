@@ -342,11 +342,6 @@ export function useResearchControls() {
       turningPointSpacing: [24, 0, 96, 1],
       evidenceBlockSpacing: [24, 0, 96, 1],
       diagramMaxWidth: [1000, 480, 1440, 10],
-      quoteTypography: {
-        size: [20, 14, 40, 1],
-        lineHeight: [1.35, 1.1, 1.8, 0.05],
-        italic: false,
-      },
     },
     { id: "research-sections", persist, defaultCollapsed: true },
   )

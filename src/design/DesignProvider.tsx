@@ -235,9 +235,6 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--turning-point-gap": px(r.turningPointSpacing),
       "--evidence-gap": px(r.evidenceBlockSpacing),
       "--diagram-max-width": px(r.diagramMaxWidth),
-      "--quote-size": px(r.quoteTypography.size),
-      "--quote-line-height": r.quoteTypography.lineHeight,
-      "--quote-style": r.quoteTypography.italic ? "italic" : "normal",
       // Design response
       "--prototype-scale": d.prototypeScale,
       "--screen-gap": px(d.screenSpacing),
