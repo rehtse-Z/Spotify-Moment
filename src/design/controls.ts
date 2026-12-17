@@ -381,6 +381,7 @@ export function useDesignResponseControls() {
     {
       prototypeScale: [1, 0.5, 1, 0.01],
       screenSpacing: [24, 0, 120, 1],
+      prototypeToTextGap: [56, 48, 64, 1],
       annotationWidth: [5, 3, 7, 1],
       annotationMarkerSize: [24, 14, 48, 1],
       flowScreenWidth: [168, 100, 320, 1],

@@ -117,7 +117,13 @@ async function checkReflectionNavigation(page, width, editor) {
     [/Research Limitations/i, /What I Would Do Differently/i, /Future methods/i],
   ]
   for (const [index, text] of expected.entries()) {
-    await tabs.nth(index + 1).click()
+    const tab = tabs.nth(index + 1)
+    if (editor && width <= 768) {
+      await tab.focus()
+      await page.keyboard.press('Enter')
+    } else {
+      await tab.click()
+    }
     assert.equal(await visible.count(), 1)
     for (const match of text) assert.match(await visible.innerText(), match)
     if (index === 0) assert.match(await visible.innerText(), /Privacy questions for a future iteration/i)
@@ -287,6 +293,49 @@ async function go() {
         }),
       )
       assert.ok(captionWidths.length > 0 && captionWidths.every(diff => diff < 1), 'Prototype captions align to the screens')
+      const decisions = page.locator('#design-response .decision-layout')
+      if (await decisions.count()) {
+        const layout = await decisions.evaluateAll(items => items.map(item => {
+          const frames = [...item.querySelectorAll('.figure__frame')]
+          const [group, copy] = [...item.children].map(el => el.getBoundingClientRect())
+          const style = getComputedStyle(item)
+          return {
+            frames: frames.map(el => {
+              const box = el.getBoundingClientRect()
+              return [box.x, box.width, box.height]
+            }),
+            left: group.left,
+            width: group.width,
+            right: group.right,
+            top: group.top,
+            bottom: group.bottom,
+            textLeft: copy.left,
+            textTop: copy.top,
+            titleLeft: item.querySelector('h3').getBoundingClientRect().left,
+            textGap: parseFloat(style.columnGap),
+            internalGap: parseFloat(getComputedStyle(item.firstElementChild).columnGap),
+            frameHeight: parseFloat(style.getPropertyValue('--prototype-screen-height')),
+            linked: item.querySelector('.marker[href]')?.getAttribute('href') === '#' + item.lastElementChild.id,
+          }
+        }))
+        assert.deepEqual(layout.map(row => row.frames.length), [1,2,2,1])
+        for (const row of layout) {
+          assert.ok(Math.abs(row.width - layout[0].width) < 0.1)
+          assert.ok(Math.abs(row.textLeft - layout[0].textLeft) < 0.1)
+          assert.ok(Math.abs(row.titleLeft - row.textLeft) < 0.1)
+          assert.ok(Math.abs(row.frames[0][0] - row.left) < 0.1)
+          assert.ok(Math.abs(row.width - row.frames[0][1] * 2 - row.internalGap) < 0.1)
+          assert.equal(row.textGap, 56)
+          assert.equal(row.linked, true)
+          if (width >= 1024) {
+            assert.ok(Math.abs(row.textLeft - row.right - row.textGap) < 0.1)
+            assert.ok(Math.abs(row.top - row.textTop) < 0.1)
+            assert.ok(Math.abs(row.frames[0][2] - row.frameHeight) < 1)
+          } else {
+            assert.ok(row.textTop >= row.bottom)
+          }
+        }
+      }
       if (width === 1440) await checkResearchNoteFonts(page, legacySettings)
       if (width === 1440 && editor) await page.locator('.dk-shell__search').waitFor({ state: 'attached' })
       if (width === 1440 && !editor) assert.equal(await page.locator('.dk-shell__search').count(), 0)

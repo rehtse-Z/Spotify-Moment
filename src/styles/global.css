@@ -701,7 +701,7 @@ ul.plain li::before {
   box-shadow: 0 0 0 var(--divider-thickness) var(--color-divider);
 }
 .device--proto .figure__frame {
-  height: calc(var(--device-height) * 0.9 * var(--prototype-scale, 1));
+  height: var(--prototype-screen-height);
 }
 .device--small .figure__frame {
   height: calc(var(--device-height) * 0.62);
@@ -719,8 +719,7 @@ ul.plain li::before {
   max-width: 22em;
 }
 
-.screen-row,
-.decision__screens {
+.screen-row {
   display: flex;
   gap: var(--screen-gap);
   overflow-x: auto;
@@ -729,8 +728,7 @@ ul.plain li::before {
 .screen-row + .screen-row {
   margin-top: var(--screen-gap);
 }
-.screen-row > *,
-.decision__screens > * {
+.screen-row > * {
   flex: none;
 }
 
@@ -1454,8 +1452,7 @@ ul.plain li::before {
   .moody__grid {
     grid-template-columns: 1fr 1fr;
   }
-  .touchpoint .grid > .col,
-  .decision .grid > .col {
+  .touchpoint .grid > .col {
     grid-column: 1 / -1;
   }
 }

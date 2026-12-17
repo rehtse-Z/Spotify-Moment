@@ -231,7 +231,8 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--evidence-gap": px(r.evidenceBlockSpacing),
       "--diagram-max-width": px(r.diagramMaxWidth),
       // Design response
-      "--prototype-scale": d.prototypeScale,
+      "--prototype-screen-height": px(devices.deviceHeight * 0.9 * d.prototypeScale),
+      "--prototype-to-text-gap": px(d.prototypeToTextGap),
       "--screen-gap": px(d.screenSpacing),
       "--marker-size": px(d.annotationMarkerSize),
       "--flow-screen-width": px(d.flowScreenWidth),

@@ -268,3 +268,16 @@ has a natural height and fades in over 180ms. Reduced-motion preferences remove 
 fade. On narrower screens the tab row scrolls horizontally and the columns stack.
 The Reflection Navigation group in DialKit controls spacing, type, indicator,
 and duration. The floating contents and Individual Reflection page stay separate.
+
+## Section 08 · Decision prototype grid
+
+Decisions A–D use one common prototype-column measure. The left column fits two
+screens at the existing device height and prototype scale, plus the internal
+screen gap. Single-screen decisions align to its left edge. The text starts at
+the same position in every decision, with a 56px default Prototype-to-Text Gap
+and a maximum reading measure of 80ch. The row starts are top-aligned.
+
+The pair scales down proportionally when space is limited. At a decision
+container width of 740px or less the text stacks below the screens. Captions,
+markers, and contribution attribution stay attached to their original content.
+The Prototype-to-Text Gap slider lives in the existing Design Response group.

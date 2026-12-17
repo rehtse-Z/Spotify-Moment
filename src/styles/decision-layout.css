@@ -1,0 +1,55 @@
+.decision {
+  container: decision / inline-size;
+}
+
+/* Use the existing device height, prototype scale, and Moments aspect ratio. */
+.decision-layout {
+  --decision-screen-width: calc(var(--prototype-screen-height) * var(--decision-screen-aspect));
+  --decision-pair-width: calc(2 * var(--decision-screen-width) + var(--screen-gap));
+  display: grid;
+  grid-template-columns: min(var(--decision-pair-width), 48%) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--prototype-to-text-gap, 56px);
+}
+
+.decision__screens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--screen-gap);
+}
+
+.decision-layout .device,
+.decision-layout .device .figure__visual,
+.decision-layout .device .figure__frame {
+  width: 100%;
+}
+
+.decision-layout .device .figure__frame,
+.decision-layout .device .figure__frame > img {
+  height: auto;
+}
+
+.decision-layout .device .figure__frame > img {
+  width: 100%;
+  aspect-ratio: inherit;
+}
+
+.decision-layout .annotation {
+  min-width: 0;
+  max-inline-size: 80ch;
+}
+
+.decision-layout .annotation p {
+  max-inline-size: none;
+}
+
+@container decision (max-width: 740px) {
+  .decision-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .decision__screens {
+    width: min(100%, var(--decision-pair-width));
+  }
+}

@@ -1,3 +1,4 @@
+import { DecisionLayout } from "./DecisionLayout"
 import { isWideDiagram, ResearchDiagram } from "../../diagrams"
 import { PersonalContributionLabel } from "../PersonalContributionLabel"
 import { useState } from "react"
@@ -73,56 +74,37 @@ export function DesignResponse() {
 
       <div className="block decisions">
         {c.decisions.map((d) => (
-          <article key={d.marker} id={`decision-${d.marker}`} className="decision">
-            <Grid>
-              <Col span={cols - annotationCols}>
-                <div className="decision__screens" role="list">
-                  {d.screens.map((id, i) => (
-                    <div role="listitem" key={id}>
-                      <Figure id={id} className="device device--proto">
-                        {i === 0 && (
-                          <a className="marker" href={`#decision-${d.marker}-body`} style={{ left: "92%", top: "12%" }} aria-label={`Annotation ${d.marker}: ${d.title}`}>
-                            {d.marker}
-                          </a>
-                        )}
-                      </Figure>
-                    </div>
-                  ))}
-                </div>
-              </Col>
-              <Col span={annotationCols} className="annotation" id={`decision-${d.marker}-body`}>
-                <div className="label-row">
-                  <span className="annotation__head">
-                    <span className="marker marker--static" aria-hidden>
-                      {d.marker}
-                    </span>
-                    <span className="label">Decision {d.marker}</span>
-                  </span>
-                  <PersonalContributionLabel who={d.who} />
-                </div>
-                <h3 className="key-finding">{d.title}</h3>
-                <div className="label">{c.labels.decision}</div>
-                {d.decision.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-                <div className="label">{c.labels.evidence}</div>
-                <p>{d.evidence}</p>
-                <div className="label">{d.tradeoffLabel}</div>
-                <p>{d.tradeoff}</p>
-                {d.contribution && (
-                  <div className="contribution">
-                    <LabelRow label="My Contribution" who={d.contribution.who} />
-                    <p>{d.contribution.text}</p>
-                  </div>
-                )}
-                <ul className="tags">
-                  {d.refs.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-              </Col>
-            </Grid>
-          </article>
+          <DecisionLayout key={d.marker} decision={d}>
+            <div className="label-row">
+              <span className="annotation__head">
+                <span className="marker marker--static" aria-hidden>
+                  {d.marker}
+                </span>
+                <span className="label">Decision {d.marker}</span>
+              </span>
+              <PersonalContributionLabel who={d.who} />
+            </div>
+            <h3 className="key-finding">{d.title}</h3>
+            <div className="label">{c.labels.decision}</div>
+            {d.decision.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+            <div className="label">{c.labels.evidence}</div>
+            <p>{d.evidence}</p>
+            <div className="label">{d.tradeoffLabel}</div>
+            <p>{d.tradeoff}</p>
+            {d.contribution && (
+              <div className="contribution">
+                <LabelRow label="My Contribution" who={d.contribution.who} />
+                <p>{d.contribution.text}</p>
+              </div>
+            )}
+            <ul className="tags">
+              {d.refs.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </DecisionLayout>
         ))}
       </div>
 
