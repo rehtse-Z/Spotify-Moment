@@ -1,0 +1,34 @@
+/* ── 06 · Top line report: research evidence (Esther, 2026-12-17) ──────
+   Kept apart from global.css so this subsection's rules travel together.
+   Each recommendation ends in a gray reference that links to the finding it
+   draws on; the Challenged board's two team cards sit under A2 and A3.
+   No cards, fills, arrows or rules are added here (DESIGN.md "Top line report"). */
+
+/* Recommendations: id, title, reference on three shared rows. */
+.tl-rec { grid-row: span 3; }
+.tl-rec__ref {
+  justify-self: start;
+  margin-top: 6px;
+  font-size: var(--size-caption);
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--transition-ms) ease, text-decoration-color var(--transition-ms) ease;
+}
+.tl-rec__ref:hover,
+.tl-rec__ref:focus-visible { color: var(--color-text); text-decoration-color: currentColor; }
+
+/* Anchor targets clear the fixed header. */
+.tl-finding[id] { scroll-margin-top: calc(var(--site-header-h, 65px) + 32px); }
+
+/* Evidence cards under a finding: the column sets the width. */
+.tl-finding__evidence { margin: 12px 0 0; min-width: 0; }
+.tl-finding__evidence .sticky-notes { margin: 0; }
+.tl-finding__evidence .sticky-note { max-width: 100%; }
+
+@media (max-width: 640px) {
+  .tl-rec { grid-row: auto; }
+}

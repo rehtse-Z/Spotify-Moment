@@ -3,7 +3,8 @@ import { ResearchDiagram } from "../../diagrams"
 import { PersonalContributionLabel } from "../PersonalContributionLabel"
 import { HorizontalResearchBoard, StickyNote, StickyNoteGroup } from "../StickyNote"
 import { codeNote, themeBoardNotes, toplineChallengedNotes, translationGapNote } from "../../content/board-notes"
-import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
+import "../../styles/topline.css"
 import { synthesis as c } from "../../content"
 import { useLayout } from "../../design/DesignProvider"
 import { Col, CopyBlock, DEV, Figure, Grid, LabelRow, Section, Text, Who } from "../primitives"
@@ -188,11 +189,6 @@ export function Synthesis() {
           </Col>
         </Grid>
         <TopLineReport />
-        <StickyNoteGroup caption="Top line report · Challenged board · Assumptions 2 and 3. Unsigned team cards.">
-              {toplineChallengedNotes.map((n, i) => (
-                <StickyNote key={i} note={n} />
-              ))}
-            </StickyNoteGroup>
         <Figure id={c.topLineTabs.boards} />
       </div>
 
@@ -219,16 +215,24 @@ export function Synthesis() {
  * with no separate title (Surprised) shows its statement as the title. Sizes are
  * the shared --tl-* tokens; there are no per-category overrides.
  */
-function ResearchFinding({ refId, title, text }: { refId?: string; title: string; text?: string }) {
+function ResearchFinding({ refId, title, text, children }: { refId?: string; title: string; text?: string; children?: ReactNode }) {
   return (
-    <div className="tl-finding">
+    <div className="tl-finding" id={refId ? `finding-${refId.toLowerCase()}` : undefined}>
       <dt className="tl-finding__title">
         {refId && <span className="indexed__id tl-finding__ref">{refId}</span>}
         {title}
       </dt>
       {text && <dd className="tl-finding__text">{text}</dd>}
+      {children && <dd className="tl-finding__evidence">{children}</dd>}
     </div>
   )
+}
+
+/** The Challenged board's two team cards, each shown with the finding it supports
+ *  (Esther, 2026-12-17). Verbatim text; one caption per card. */
+const FINDING_NOTES: Record<string, { note: (typeof toplineChallengedNotes)[number]; caption: string }> = {
+  A2: { note: toplineChallengedNotes[0], caption: "Top line report · Challenged board · Assumption 2. Unsigned team card." },
+  A3: { note: toplineChallengedNotes[1], caption: "Top line report · Challenged board · Assumption 3. Unsigned team card." },
 }
 
 /**
@@ -251,7 +255,13 @@ function TopLineReport() {
               <h5 className="tl-category__name">{tab.name}</h5>
               <dl className="tl-category__items">
                 {tab.items.map((item, i) => (
-                  <ResearchFinding key={i} refId={item.ref || undefined} title={item.title || item.text} text={item.title ? item.text : undefined} />
+                  <ResearchFinding key={i} refId={item.ref || undefined} title={item.title || item.text} text={item.title ? item.text : undefined}>
+                    {FINDING_NOTES[item.ref] && (
+                      <StickyNoteGroup caption={FINDING_NOTES[item.ref].caption}>
+                        <StickyNote note={FINDING_NOTES[item.ref].note} />
+                      </StickyNoteGroup>
+                    )}
+                  </ResearchFinding>
                 ))}
               </dl>
             </div>
@@ -270,6 +280,7 @@ function TopLineReport() {
             <li key={r.id} className="tl-rec">
               <span className="tl-rec__id">{r.id}</span>
               <Text as="span" value={r.text} className="tl-rec__title" />
+              <a className="tl-rec__ref" href={r.evidence.href}>{r.evidence.label}</a>
             </li>
           ))}
         </ol>

@@ -211,10 +211,11 @@ export const synthesis = {
     ],
     openQuestions: ["Do novelty preferences belong to the person or to the moment?", "How should group listening work?"],
     recommendations: [
-      { id: "D01", text: "Separate situational listening from taste" },
-      { id: "D02", text: "Connect listening data to personal memories" },
-      { id: "D03", text: "Prioritize personal expression over gamification" },
-      { id: "D04", text: "Give listeners more control over their audience" },
+      // evidence: the finding each recommendation draws on (Esther's mapping, 2026-12-17).
+      { id: "D01", text: "Separate situational listening from taste", evidence: { label: "Theme 01 / Listening history is not taste", href: "#theme-01" } },
+      { id: "D02", text: "Connect listening data to personal memories", evidence: { label: "A2 Ownership / Personal meaning and memory", href: "#finding-a2" } },
+      { id: "D03", text: "Prioritize personal expression over gamification", evidence: { label: "A2 Ownership / Authorship over gamification", href: "#finding-a2" } },
+      { id: "D04", text: "Give listeners more control over their audience", evidence: { label: "A3 Identity / Selective sharing and audience", href: "#finding-a3" } },
     ],
     boards: "topLineBoards" as AssetId,
   },

@@ -160,6 +160,7 @@ Section 06 only. No tabs: Confirmed, Challenged and Surprised sit side by side i
 - Category headings: 24px Medium 500. Finding titles: 18px Medium 500; a finding with no separate title (Surprised) uses its statement as the title. Descriptions: global body size, Regular 400, secondary gray. Reference numbers (A1-A4): the mono metadata style (`indexed__id`).
 - Spacing: 16px heading to content, 24px between findings, 88px between the three groups.
 - Open questions are not shown (Esther, 2026-12-17): findings lead straight into the recommendations at the same 88px group spacing. The questions stay in the content file and the original research documentation.
+- Research evidence (Esther, 2026-12-17): each recommendation ends in a gray reference link (caption size, secondary color, thin underline) on a shared third row, pointing to the finding it draws on: D01 Theme 01, D02 and D03 A2 Ownership, D04 A3 Identity. The Challenged board's two team cards sit under A2 and A3, one card each, with their own caption; they are no longer shown below the recommendations. Styles live in `src/styles/topline.css`.
 - Design recommendations: a 2 x 2 grid with shared rows. D01-D04 are small gray mono labels; titles are 26px Regular, the largest type in the subsection.
 - Hierarchy comes from type, scale and space only: no cards, fills, shadows or extra rules. Columns stack below 900px (findings) and 640px (questions, recommendations).
 
