@@ -1551,8 +1551,22 @@ ul.plain li::before {
   grid-template-columns: var(--ov-left) var(--ov-right);
   column-gap: var(--ov-col-gap);
   row-gap: var(--ov-block-gap);
+  align-items: start;
   margin: 0;
 }
+/* Shared rows (Esther, 2026-12-17; DESIGN.md "Two-column alignment"): each block
+   spans two tracks of the parent grid, heading then content, through subgrid. So
+   PROJECT GOAL and MY ROLE share one heading track, TOP LINE SUMMARY and DESIGN
+   RESPONSE the next, and each track takes the height of its tallest block. No
+   offsets or fixed heights. */
+.overview-v__item {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-items: start;
+}
+.overview-v__item > dt, .overview-v__item > dd { min-width: 0; }
 .overview-v__item dd {
   margin: 0;
   max-width: var(--ov-text-width);

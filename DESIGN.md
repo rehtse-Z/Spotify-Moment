@@ -141,3 +141,13 @@ requires it or a column would be narrower than its longest word or label (FlowDi
 ## Section 01 metadata block (Esther, 2026-12-17)
 
 On desktops 1280px and wider, the metadata and statistics block is 470px wide, sits 56px left of the right margin and uses a 72px column gutter (DialKit "First Screen": metadataOffset, metadataWidth, metadataGutter). Course, Duration, Role, 14 participants and 8 categories share the left axis. Term, Team, 6 interviews and 3 core themes share the right axis. Role spans both columns. Between 1025 and 1279px the block keeps its grid column so the space beside the introduction stays clear. Below 1025px it stacks as before. Section 01 only.
+
+## Two-column alignment (Esther, 2026-12-17)
+
+When two columns each hold subsection headings, the headings sit on shared grid rows, not in two independently stacked columns. Each block spans a heading track and a content track of the parent grid (CSS subgrid). Every track takes the height of its tallest block, and every block is top-aligned. No manual offsets, no fixed heights.
+
+- Project Overview: PROJECT GOAL | MY ROLE on one heading track, TOP LINE SUMMARY | DESIGN RESPONSE on the next (`.overview-v__item`).
+- Section 03 Starting Assumptions | Research Questions: header and intro tracks shared (`.context-team`).
+- Other EditorialColumns pairs have one heading per column; both start on the same top track.
+- The Esther label sits beside its heading, centred on it. Every heading row in a pair reserves the label height, so the label never moves a heading or changes a row.
+- Checked with a larger label and a much longer block in one column: heading positions still match exactly.
