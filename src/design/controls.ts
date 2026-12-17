@@ -33,7 +33,6 @@ const FONT_STACKS = [
 ]
 
 const GEIST_MONO = FONT_STACKS[FONT_STACKS.length - 1].value
-const ROBOTO_MONO = FONT_STACKS[FONT_STACKS.length - 2].value
 const PHONIC = FONT_STACKS[0].value
 const GEIST = FONT_STACKS[1].value
 /** Phonic for local evaluation; production keeps Geist until a webfont licence is confirmed. */
@@ -224,16 +223,8 @@ export function useStickyNoteControls() {
     {
       widthColumns: [3, 2, 6, 1],
       background: { type: "color", default: "#F3EAED", allowGradient: false },
-      // Every note: Roboto Mono, the face of the original FigJam coding notes
-      // (16px / 150% / -1.1% on 416px notes; 12px keeps that ratio at ~310px). Esther, 2026-12-17.
-      fontFamily: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: ROBOTO_MONO },
+      // Research-note family and role weights are fixed in the shared stylesheet.
       fontSize: [12, 10, 16, 0.5],
-      // Weights (Esther, 2026-12-17): body and code numbers Regular, code titles and
-      // subsection labels Medium, the original board's emphasised keywords Semibold.
-      bodyWeight: [400, 300, 700, 100],
-      codeNumberWeight: [400, 300, 700, 100],
-      titleWeight: [500, 300, 700, 100],
-      keywordWeight: [600, 300, 700, 100],
       lineHeight: [1.5, 1.3, 1.8, 0.05],
       letterSpacing: [-0.011, -0.03, 0.04, 0.001],
       padding: [20, 12, 32, 1],

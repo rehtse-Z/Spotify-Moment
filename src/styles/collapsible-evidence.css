@@ -53,8 +53,6 @@
   scrollbar-width: thin;
   scrollbar-color: #aaa transparent;
   background: #f3eaed;
-  font-family: "Roboto Mono", monospace;
-  font-weight: 400;
 }
 
 .collapsible-evidence .sticky-note:focus-visible {

@@ -53,6 +53,48 @@ async function check(page, width, mobile) {
   assert.equal(result.overflow, false, `Page overflow at ${width}px`)
 }
 
+async function checkResearchNoteFonts(page, legacySettings) {
+  const toggles = page.locator('.collapsible-evidence__toggle')
+  await toggles.first().click()
+  await page.evaluate(() => document.fonts.ready)
+  const devTools = await page.context().newCDPSession(page)
+  try {
+    await devTools.send('DOM.enable')
+    await devTools.send('CSS.enable')
+    const { root } = await devTools.send('DOM.getDocument')
+    const roles = [
+      ['.research-board .sticky-note p', '400', 'Regular'],
+      ['.sticky-note--full-column .sticky-note__number', '400', 'Regular'],
+      ['.sticky-note--full-column .sticky-note__title', '500', 'Medium'],
+      ['.research-board .sticky-note strong', '600', 'SemiBold'],
+      ['.collapsible-evidence .sticky-note__title', '500', 'Medium'],
+    ]
+    for (const [selector, weight, face] of roles) {
+      const [renderedWeight, synthesis] = await page.locator(selector).first().evaluate(el => {
+        const s = getComputedStyle(el)
+        return [s.fontWeight, s.fontSynthesis]
+      })
+      assert.deepEqual([renderedWeight, synthesis], [weight, 'none'], selector)
+      const {nodeId} = await devTools.send('DOM.querySelector', {nodeId:root.nodeId, selector})
+      const {fonts} = await devTools.send('CSS.getPlatformFontsForNode', {nodeId})
+      assert.ok(fonts.length && fonts.every(font => /^Roboto Mono(?: |$)/.test(font.familyName) && font.isCustomFont),
+               `Actual font for ${selector}: ${JSON.stringify(fonts)}`)
+      assert.ok(fonts.some(font => font.postScriptName.toLowerCase().endsWith(face.toLowerCase())),
+                `Actual face for ${selector}: ${JSON.stringify(fonts)}`)
+    }
+    if (legacySettings) {
+      const dimensions = await page.locator('.sticky-note--full-column').first().evaluate(el => {
+        const s = getComputedStyle(el)
+        return [s.fontSize, s.lineHeight, s.paddingTop]
+      })
+      assert.deepEqual(dimensions, ['13px','20.15px','22px'])
+    }
+  } finally {
+    await devTools.detach()
+  }
+  await toggles.first().click()
+}
+
 async function go() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const url = 'http://127.0.0.1:' + server.address().port
@@ -65,6 +107,19 @@ async function go() {
       console.log("Checking", width)
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
+      const legacySettings = width === 1440 && editor
+      if (legacySettings) {
+        await page.addInitScript(() => {
+          localStorage.setItem('dialkit:sticky-notes', JSON.stringify({
+            version: 1,
+            values: {
+              fontFamily: 'Arial, Helvetica, sans-serif',
+              bodyWeight: 700, codeNumberWeight: 600, titleWeight: 700, keywordWeight: 400,
+              fontSize: 13, lineHeight: 1.55, padding: 22,
+            },
+          }))
+        })
+      }
       await page.goto(url)
       await page.locator('main > section').nth(8).waitFor({ state: 'attached' })
       assert.equal(await page.locator('main > section').count(), 9)
@@ -160,6 +215,7 @@ async function go() {
         }),
       )
       assert.ok(captionWidths.length > 0 && captionWidths.every(diff => diff < 1), 'Prototype captions align to the screens')
+      if (width === 1440) await checkResearchNoteFonts(page, legacySettings)
       if (width === 1440 && editor) await page.locator('.dk-shell__search').waitFor({ state: 'attached' })
       if (width === 1440 && !editor) assert.equal(await page.locator('.dk-shell__search').count(), 0)
       if (await page.locator('.toc').count()) {

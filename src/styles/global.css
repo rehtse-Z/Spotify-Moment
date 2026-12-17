@@ -1788,7 +1788,8 @@ ul.plain li::before {
 
 /* ── StickyNote (components/StickyNote.tsx) ──────────────────────
    The only styles for reconstructed notes. Every value comes from the
-   --sticky-note-* tokens (DialKit "Sticky Notes"); nothing here is per type.
+   --sticky-note-* layout tokens (DialKit "Sticky Notes"). Typeface and role
+   weights are fixed on the shared component, independent of global typography.
    Width is one shared token taken from the page grid, never from the parent:
    desktop = N of 12 page columns; tablet = 2N columns; mobile = full content width. */
 :root {
@@ -1824,9 +1825,10 @@ ul.plain li::before {
   padding: var(--sticky-note-padding);
   background: var(--sticky-note-bg);
   color: var(--color-text);
-  font-family: var(--sticky-note-font);
+  --font-research-note: "Roboto Mono", ui-monospace, monospace;
+  font-family: var(--font-research-note);
   font-size: var(--sticky-note-size);
-  font-weight: var(--sticky-note-weight-body);
+  font-weight: 400;
   font-synthesis: none; /* only real Roboto Mono weights, never faux bold */
   line-height: var(--sticky-note-line-height);
   letter-spacing: var(--sticky-note-tracking);
@@ -1837,10 +1839,10 @@ ul.plain li::before {
 .sticky-note--full-column { width: 100%; }
 .sticky-note p { margin: 0; }
 .sticky-note .sticky-note__gap { margin-top: 1.5em; }
-.sticky-note .sticky-note__number { font-weight: var(--sticky-note-weight-number); }
+.sticky-note .sticky-note__number { font-weight: 400; }
 .sticky-note .sticky-note__title,
-.sticky-note .sticky-note__label { font-weight: var(--sticky-note-weight-title); }
-.sticky-note strong { font-weight: var(--sticky-note-weight-keyword); }
+.sticky-note .sticky-note__label { font-weight: 500; }
+.sticky-note strong { font-weight: 600; }
 .sticky-note del { display: block; text-decoration-thickness: 1px; color: color-mix(in srgb, currentColor 72%, transparent); }
 .sticky-note__bullet { padding-left: 1.2em; text-indent: -1.2em; }
 .sticky-note__bullet::before { content: "• "; display: inline-block; width: 1.2em; text-indent: 0; }

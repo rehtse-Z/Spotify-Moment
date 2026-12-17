@@ -106,7 +106,7 @@ Secondary descriptions and captions stay gray.
 - Labels, metadata, section numbers, contribution labels: Geist Mono.
 - Reconstructed sticky notes and coding notes (all of them): Roboto Mono, 12px, line height 1.5,
   -0.011em, 20px padding, #F3EAED, matching the original FigJam coding notes. Roboto Mono is
-  SIL OFL 1.1, bundled from Fontsource (400, 500, 600, 700). Geist Mono stays selectable in DialKit.
+  SIL OFL 1.1. Notes use real 400, 500, and 600 faces bundled from Fontsource.
 
 ### Sticky note weights (Esther, 2026-12-17)
 
@@ -117,10 +117,12 @@ Secondary descriptions and captions stay gray.
 | Code titles, card headings, subsection labels ("Design decision:", "in:", "out:") | Medium 500 |
 | Selected keywords: the original board's emphasis (`**…**` in board-notes.ts) | Semibold 600 |
 
-Never bold a whole paragraph or a whole note. Weights come from the shared StickyNote
-component and the `--sticky-note-weight-body / -number / -title / -keyword` tokens (DialKit
-"Sticky Notes": bodyWeight, codeNumberWeight, titleWeight, keywordWeight). Notes set
-`font-synthesis: none`, so only real Roboto Mono faces render, never faux bold.
+Reserve Semibold for intentional source emphasis. Every research note uses the
+shared `--font-research-note` token on `StickyNote`; the same CSS assigns the
+role weights and disables synthetic faces with `font-synthesis: none`. Global
+typography and saved DialKit family or weight overrides cannot change these
+roles. DialKit still controls note size, line height, tracking, padding, colors,
+and layout.
 
 ## Colour
 

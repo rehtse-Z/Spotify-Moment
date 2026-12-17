@@ -12,8 +12,7 @@
  * Type (Esther, 2026-12-17): Roboto Mono throughout. Body and code numbers
  * Regular 400; code titles, card headings and subsection labels ("Design
  * decision:", "in:", "out:") Medium 500; the original board's **emphasis**
- * spans Semibold 600. Never a whole note or paragraph in bold. Weights are
- * the --sticky-note-weight-* tokens (DialKit "Sticky Notes").
+ * spans Semibold 600. The shared class fixes this type scale for every layout.
  *
  * Notes share DialKit tokens. The default width follows the page grid.
  * Only the paired coding definitions use the full-column layout.
