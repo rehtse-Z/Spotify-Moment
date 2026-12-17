@@ -25,26 +25,25 @@ function ReflectionPage() {
     <main className="cover">
       <header className="cover__masthead">
         <span className="cover__name">{c.name}</span>
-        <span className="cover__course">{c.course}</span>
-        <span className="cover__kind">{c.kind}</span>
+        <span className="cover__course">
+          {c.course} · {c.kind}
+        </span>
+        {/* Top right: straight back to the portfolio (Esther, 2026-12-17). */}
+        <a className="cover__back" href="/">
+          <span aria-hidden="true">←</span> Back to portfolio
+        </a>
       </header>
 
       <section className="cover__title" aria-labelledby="cover-title">
         <p className="cover__label">{c.projectLabel}</p>
         <h1 id="cover-title">{c.projectTitle}</h1>
         <p className="cover__subtitle">{c.projectSubtitle}</p>
-      </section>
-
-      <section className="cover__visual" aria-label="Portfolio">
-        <figure className="cover__thumb cover__thumb--image">
-          <a href={c.portfolioLink.publicUrl}>
-            <img src={c.thumbnail.src} alt={c.thumbnail.alt} width={1440} height={900} />
-          </a>
-        </figure>
-        <div className="cover__link">
-          <p className="cover__label">{c.portfolioLink.label}</p>
+        {/* The portfolio preview image was removed so the reflection reads first
+            (Esther, 2026-12-17); the public address stays for the printed cover. */}
+        <p className="cover__link">
+          <span className="cover__label">{c.portfolioLink.label}</span>
           <a href={c.portfolioLink.publicUrl}>{c.portfolioLink.publicUrl}</a>
-        </div>
+        </p>
       </section>
 
       <section className="cover__lower">
