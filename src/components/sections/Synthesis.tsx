@@ -233,8 +233,7 @@ function ResearchFinding({ refId, title, text }: { refId?: string; title: string
 
 /**
  * Top line report (Esther, 2026-12-17): all three categories at once in one
- * three-column grid (no tabs), open questions as a quieter two-column aside,
- * and the four design recommendations as a 2 × 2 grid with the most weight.
+ * three-column grid (no tabs), then the four design recommendations as a 2 × 2 grid with the most weight.
  * Hierarchy comes from type, scale and space only (DESIGN.md "Top line report").
  */
 function TopLineReport() {
@@ -259,15 +258,6 @@ function TopLineReport() {
           ))}
         </div>
         <p className="caption tl-note">{t.note}</p>
-      </section>
-
-      <section className="tl-group tl-open" aria-labelledby="tl-open">
-        <h4 className="label" id="tl-open">Open questions</h4>
-        <ul className="tl-open__list">
-          {t.openQuestions.map((q) => (
-            <li key={q}>{q}</li>
-          ))}
-        </ul>
       </section>
 
       <section className="tl-group" aria-labelledby="tl-recs">
