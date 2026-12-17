@@ -213,6 +213,42 @@ async function go() {
         })
         assert.deepEqual(badAssets, [], 'Portfolio image loading')
       }
+      const team = page.locator('.context-team__pair')
+      if (await team.count()) {
+        const pairs = await team.evaluateAll(rows => rows.map(row => {
+          const rowBox = row.getBoundingClientRect()
+          const style = getComputedStyle(row)
+          return {
+            width: rowBox.width,
+            border: [style.borderTopWidth, style.borderTopColor, style.borderLeftWidth, style.borderRightWidth, style.borderBottomWidth],
+            padding: [style.paddingTop, style.paddingBottom],
+            values: [...row.children].map(cell => {
+              const title = cell.querySelector('dt').getBoundingClientRect()
+              const body = cell.querySelector('dd').getBoundingClientRect()
+              return [cell.querySelector('.indexed__id').textContent, title.y, body.y, cell.getBoundingClientRect().x]
+            }),
+          }
+        }))
+        assert.deepEqual(pairs.map(pair => pair.values.map(value => value[0])), [['A1','RQ1'],['A2','RQ2'],['A3','RQ3'],['A4']])
+        for (const [index, pair] of pairs.entries()) {
+          assert.equal(pair.width, pairs[0].width)
+          assert.deepEqual(pair.padding, ['28px','28px'])
+          assert.deepEqual(pair.border.slice(2), ['0px','0px','0px'])
+          assert.equal(pair.border[0], index === 0 ? '0px' : '1px')
+          if (index > 0) assert.equal(pair.border[1], 'rgb(230, 213, 220)')
+          if (pair.values.length === 2) {
+            const [a,b] = pair.values
+            if (width >= 1024) {
+              assert.equal(a[1], b[1])
+              assert.equal(a[2], b[2])
+              assert.ok(b[3] > a[3])
+            } else {
+              assert.equal(a[3], b[3])
+              assert.ok(b[1] > a[2])
+            }
+          }
+        }
+      }
       const matrix = page.locator('.participant-matrix')
       if (await matrix.count()) {
         const table = await matrix.evaluate(el => {

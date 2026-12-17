@@ -466,8 +466,7 @@ ul.plain li::before {
   margin-right: 0.4em;
 }
 /* Section 03 — personal inquiry above the two team columns. */
-#context .context-personal,
-#context .context-team {
+#context .context-personal {
   max-width: none;
 }
 .context-personal .editorial-cols__col:empty {
@@ -475,48 +474,6 @@ ul.plain li::before {
 }
 .context-personal .copy {
   margin-top: 40px;
-}
-.context-team {
-  margin-top: 80px;
-}
-
-/* Share the header and intro tracks even when only one intro wraps. */
-#context .context-team:not(.is-stacked) {
-  row-gap: 0;
-}
-.context-team:not(.is-stacked) > .editorial-cols__col {
-  display: grid;
-  grid-row: span 4;
-  grid-template-rows: subgrid;
-  align-self: stretch;
-  align-items: start;
-}
-.context-team:not(.is-stacked) > .editorial-cols__col > div {
-  display: contents;
-}
-.framework-list {
-  margin-top: 32px;
-}
-.framework-list dt {
-  font-weight: 500;
-}
-#context .framework-list dd {
-  max-width: none;
-  margin-top: var(--rq-label-gap);
-  overflow-wrap: anywhere;
-}
-.framework-list--assumptions > div + div {
-  margin-top: 1em;
-  padding-top: 1em;
-  border-top: var(--divider-thickness) solid var(--color-divider);
-}
-.research-questions {
-  display: grid;
-  gap: var(--rq-gap);
-  width: var(--rq-width);
-}
-#context:has(.research-questions) {
-  padding-bottom: 96px;
 }
 
 .verify,
