@@ -30,6 +30,7 @@ for output in dist dist-dialkit; do
     echo "Restricted file found in $output" >&2
     exit 1
   fi
+  node scripts/checkpoint-fonts.cjs "$output"
   node scripts/checkpoint-browser.cjs "$output"
 done
 printf '%s\n' "$tree" > "$destination"

@@ -14,11 +14,13 @@ import { useDialKit } from "dialkit"
 export const editorEnabled = import.meta.env.DEV || import.meta.env.MODE === "dialkit"
 const persist = editorEnabled
 
+const GEIST = '"Geist Variable", Geist, system-ui, sans-serif'
+const GEIST_MONO = '"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace'
+const PHONIC = import.meta.env.DEV ? `"Phonic Local", ${GEIST}` : undefined
+
 const FONT_STACKS = [
-  // Phonic Trial: local evaluation only. "Phonic Local" is defined in
-  // styles/fonts-local-dev.css (dev only); in production the stack falls back to Geist.
-  { value: '"Phonic Local", "Geist Variable", Geist, system-ui, sans-serif', label: "Phonic Trial (local, dev)" },
-  { value: '"Geist Variable", Geist, system-ui, sans-serif', label: "Geist" },
+  ...(PHONIC ? [{ value: PHONIC, label: "Phonic Trial (local, dev)" }] : []),
+  { value: GEIST, label: "Geist" },
   { value: '"Helvetica Neue", Helvetica, Arial, sans-serif', label: "Helvetica" },
   { value: "Arial, Helvetica, sans-serif", label: "Arial" },
   { value: 'system-ui, -apple-system, "Segoe UI", sans-serif', label: "System UI" },
@@ -29,14 +31,10 @@ const FONT_STACKS = [
   // SIL OFL 1.1, bundled via @fontsource/roboto-mono). Kept above Geist Mono so
   // GEIST_MONO stays the last entry.
   { value: '"Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace', label: "Roboto Mono (FigJam original)" },
-  { value: '"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace', label: "Geist Mono" },
+  { value: GEIST_MONO, label: "Geist Mono" },
 ]
 
-const GEIST_MONO = FONT_STACKS[FONT_STACKS.length - 1].value
-const PHONIC = FONT_STACKS[0].value
-const GEIST = FONT_STACKS[1].value
-/** Phonic for local evaluation; production keeps Geist until a webfont licence is confirmed. */
-const TEXT_FONT = import.meta.env.DEV ? PHONIC : GEIST
+const TEXT_FONT = PHONIC ?? GEIST
 
 export function useGlobalLayout() {
   return useDialKit(
@@ -65,9 +63,9 @@ export function useTypography() {
     "Typography",
     {
       // Phase 03B (Quiet Editorial): Geist for text, a compact scale.
-      headingFont: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: TEXT_FONT },
-      bodyFont: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: TEXT_FONT },
-      labelFont: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: GEIST_MONO },
+      headingFont: { type: "select", options: FONT_STACKS, default: TEXT_FONT },
+      bodyFont: { type: "select", options: FONT_STACKS, default: TEXT_FONT },
+      labelFont: { type: "select", options: FONT_STACKS, default: GEIST_MONO },
       // Semantic type roles (Esther, 2026-12-17, layout audit). One size per role;
       // line height and tracking follow the role in global.css ("Type roles").
       displaySize: [48, 32, 120, 1], // H1 only
