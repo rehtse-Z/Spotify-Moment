@@ -27,14 +27,13 @@ export const reflectionPage = {
     label: "Portfolio",
     text: "Listening as a Lived Experience.",
     href: "/",
-    /** TEMPORARY until deployment: a reserved .example address, clearly labelled. */
-    publicUrl: "https://portfolio-url-placeholder.example/",
-    placeholderNote: "Placeholder URL · replace after deployment",
+    /** Vercel production URL (release v1.0, 2026-12-17). */
+    publicUrl: "https://spotify-moment-snowy.vercel.app/",
   },
   thumbnail: {
-    /** TEMPORARY until deployment. Replace with a screenshot of the deployed portfolio. */
-    placeholderTitle: "Placeholder · portfolio thumbnail",
-    placeholderNote: "Temporary. Replace with a screenshot of the deployed portfolio before submission.",
+    /** Screenshot of the deployed portfolio's first screen, 1440×900 at 2x. */
+    src: "/images/portfolio-thumbnail.jpg",
+    alt: "First screen of the portfolio: Listening as a Lived Experience., with course, team and study facts.",
   },
   aiUse: {
     label: "AI use and tools",

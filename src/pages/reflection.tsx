@@ -36,14 +36,14 @@ function ReflectionPage() {
       </section>
 
       <section className="cover__visual" aria-label="Portfolio">
-        <figure className="cover__thumb">
-          <strong>{c.thumbnail.placeholderTitle}</strong>
-          <span>{c.thumbnail.placeholderNote}</span>
+        <figure className="cover__thumb cover__thumb--image">
+          <a href={c.portfolioLink.publicUrl}>
+            <img src={c.thumbnail.src} alt={c.thumbnail.alt} width={1440} height={900} />
+          </a>
         </figure>
         <div className="cover__link">
           <p className="cover__label">{c.portfolioLink.label}</p>
           <a href={c.portfolioLink.publicUrl}>{c.portfolioLink.publicUrl}</a>
-          <span className="cover__placeholder">{c.portfolioLink.placeholderNote}</span>
         </div>
       </section>
 

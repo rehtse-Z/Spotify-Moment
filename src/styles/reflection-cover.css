@@ -91,6 +91,8 @@
   text-transform: uppercase;
   color: var(--color-text);
 }
+.cover__thumb--image { display: block; background: none; border: 0.5px solid #c8c8c8; overflow: hidden; }
+.cover__thumb--image a, .cover__thumb--image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
 .cover__thumb span { max-width: 26em; font-size: 13px; line-height: 1.4; }
 .cover__link { grid-column: 9 / -1; display: flex; flex-direction: column; gap: 8px; }
 .cover__link a {

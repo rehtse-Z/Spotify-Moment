@@ -4,7 +4,7 @@ Handoff for continuing the DES 481 research portfolio ("Listening as a Lived
 Experience.") in Codex. Project rules: `AGENTS.md`. Design decisions: `DESIGN.md`.
 
 - GitHub: https://github.com/rehtse-Z/Spotify-Moment (branch `main`, tag `v1.0.0`)
-- Vercel production: __VERCEL_URL__
+- Vercel production: https://spotify-moment-snowy.vercel.app (project `spotify-moment`, auto-deploys from `main`)
 - Local path: `~/Desktop/Developer`
 
 ## Architecture and stack
