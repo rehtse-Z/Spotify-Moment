@@ -253,3 +253,18 @@ their horizontal layout.
 Sections 07 and 08 use the shared editorial grid for paired prose. Stacked tablet
 columns retain a comfortable reading measure. Visual and prototype grids
 continue to use their existing layouts.
+
+## Section 09 · Reflection navigation
+
+Four text tabs organize the approved reflection into Learning, Intelligence & Trust,
+Aesthetic Sensibility, and Future Research. Learning opens by default. Each panel
+uses the same editorial columns and keeps its associated diagrams, supporting
+frameworks, and attribution. The closing statement stays full-width below the tabs
+and preserves its own spacing and hierarchy.
+
+Tabs use gray monospace numbers, regular labels, and a quiet pink underline. Arrow
+keys, Home, and End move focus. Enter and Space switch panels. The selected panel
+has a natural height and fades in over 180ms. Reduced-motion preferences remove the
+fade. On narrower screens the tab row scrolls horizontally and the columns stack.
+The Reflection Navigation group in DialKit controls spacing, type, indicator,
+and duration. The floating contents and Individual Reflection page stay separate.

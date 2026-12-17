@@ -23,7 +23,7 @@ type Category = "All" | "Global" | "Sections" | "Components" | "Motion"
 const CATEGORIES: Category[] = ["All", "Global", "Sections", "Components", "Motion"]
 const GROUPS: Record<Exclude<Category, "All">, string[]> = {
   Global: ["Global Layout", "Typography", "Appearance"],
-  Sections: ["First Screen", "Device Screens", "Project Overview", "Research Sections", "Research Questions", "Turning Points", "Design Response"],
+  Sections: ["First Screen", "Device Screens", "Project Overview", "Research Sections", "Research Questions", "Turning Points", "Design Response", "Reflection Navigation"],
   Components: ["Diagrams", "Sticky Notes", "Editorial Blockquote", "Contribution Label", "Figure Divider", "Quote Typography", "Diagram Export"],
   Motion: ["Motion"],
 }

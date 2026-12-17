@@ -1,0 +1,101 @@
+.section--reflection .section__head {
+  margin-block-end: var(--space-paragraph);
+}
+
+.reflection-subnav__tabs {
+  display: flex;
+  gap: var(--reflection-nav-spacing);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-divider) transparent;
+  padding-block: 3px;
+}
+
+.reflection-subnav__tab {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: var(--space-tight);
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: 400 var(--reflection-nav-size) / 1.4 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.reflection-subnav__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.reflection-subnav__number {
+  font: 400 var(--size-label) / 1 var(--font-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.reflection-subnav__name {
+  position: relative;
+}
+
+.reflection-subnav__tab[aria-selected="true"],
+.reflection-subnav__tab:hover {
+  color: var(--color-text);
+}
+
+.reflection-subnav__tab[aria-selected="true"] .reflection-subnav__name::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -5px;
+  height: var(--reflection-indicator-size);
+  background: var(--reflection-indicator-color);
+}
+
+.reflection-subnav__panels {
+  position: relative;
+  margin-block-start: var(--reflection-content-offset);
+}
+
+/* Only the selected panel participates in layout. Returning rapidly to a panel
+   reverses its CSS opacity transition without queuing another update. */
+.reflection-panel {
+  transition: opacity var(--reflection-transition) ease-out;
+}
+
+.reflection-panel[aria-hidden="true"] {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 0;
+  overflow: clip;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.reflection-panel__subsection,
+.reflection-panel .copy + .diagram--native,
+.reflection-panel .copy + .diagram {
+  margin-block-start: var(--reflection-panel-spacing);
+}
+
+.reflection-panel .editorial-cols__col > :first-child:is(.diagram--native, .diagram) {
+  margin-block-start: 0;
+}
+
+.reflection-panel .editorial-cols.is-stacked {
+  row-gap: var(--reflection-panel-spacing);
+}
+
+.section--reflection .reflection-closing {
+  margin-block-start: var(--space-subsection);
+}
+
+.section--reflection .reflection-closing .key-statement {
+  max-inline-size: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reflection-panel { transition: none; }
+}

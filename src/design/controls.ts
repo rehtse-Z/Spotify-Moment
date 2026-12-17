@@ -261,6 +261,22 @@ export function useTocControls() {
 
 /** Section 06 Top Line Report (Esther, 2026-12-17): one set of type tokens shared by
  *  Confirmed, Challenged and Surprised; recommendations carry the most weight. */
+export function useReflectionNavigationControls() {
+  return useDialKit(
+    "Reflection Navigation",
+    {
+      navigationSpacing: [36, 12, 72, 1],
+      fontSize: [14, 11, 20, 0.5],
+      activeIndicatorColor: { type: "color", default: "#F3EAED", allowGradient: false },
+      activeIndicatorThickness: [3, 1, 6, 0.5],
+      contentOffset: [40, 16, 80, 1],
+      panelSpacing: [40, 16, 80, 1],
+      transitionDuration: [180, 0, 400, 10],
+    },
+    { id: "reflection-navigation", persist, defaultCollapsed: true },
+  )
+}
+
 export function useTopLineControls() {
   return useDialKit(
     "Top Line Report",

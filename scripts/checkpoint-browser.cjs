@@ -95,6 +95,78 @@ async function checkResearchNoteFonts(page, legacySettings) {
   await toggles.first().click()
 }
 
+async function checkReflectionNavigation(page, width, editor) {
+  const section = page.locator('#reflection')
+  const nav = section.getByRole('tablist', {name:'Reflection topics'})
+  if (!(await nav.count())) return
+  await page.mouse.move(width - 8, 100)
+  const tabs = nav.getByRole('tab')
+  assert.deepEqual(await tabs.allTextContents().then(names => names.map(name => name.slice(2))),
+                   ['Learning', 'Intelligence & Trust', 'Aesthetic Sensibility', 'Future Research'])
+  const closing = section.locator('.reflection-closing')
+  const visible = section.getByRole('tabpanel')
+  assert.equal(await visible.count(), 1)
+  assert.match(await visible.innerText(), /What I Learned/i)
+  assert.match(await visible.innerText(), /Human Agency & AI Autonomy/i)
+  assert.equal(await visible.locator('svg').count(), 1)
+  const navY = () => nav.evaluate(el => el.getBoundingClientRect().top + scrollY)
+  const y = await navY()
+  const expected = [
+    [/Contextual Intelligence, Privacy & Trust/i, /Beyond Language & Emergent Intention/i, /Future modalities/i],
+    [/Developing Aesthetic Sensibility/i],
+    [/Research Limitations/i, /What I Would Do Differently/i, /Future methods/i],
+  ]
+  for (const [index, text] of expected.entries()) {
+    await tabs.nth(index + 1).click()
+    assert.equal(await visible.count(), 1)
+    for (const match of text) assert.match(await visible.innerText(), match)
+    if (index === 0) assert.match(await visible.innerText(), /Privacy questions for a future iteration/i)
+    assert.equal(await visible.locator('svg').count(), index < 2 ? 1 : 0)
+    assert.equal(await closing.isVisible(), true)
+    assert.ok(Math.abs(await navY() - y) < 1, 'Navigation stays anchored when switching')
+  }
+  const layout = await visible.locator('.editorial-cols').evaluate(el => {
+    const [a,b] = [...el.children].map(child => child.getBoundingClientRect())
+    return [b.top >= a.bottom, document.documentElement.scrollWidth <= innerWidth]
+  })
+  assert.deepEqual(layout, [width <= 768, true])
+  if (width === 390) assert.equal(await nav.evaluate(el => el.scrollWidth > el.clientWidth), true)
+
+  await tabs.last().focus()
+  await page.keyboard.press('Home')
+  assert.equal(await tabs.first().evaluate(el => el === document.activeElement), true)
+  assert.equal(await tabs.last().getAttribute('aria-selected'), 'true')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Enter')
+  assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true')
+  assert.equal(await visible.evaluate(el => getComputedStyle(el).transitionDuration), '0s')
+  if (width === 1440) {
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await tabs.nth(2).evaluate(el => el.click())
+    await page.waitForFunction(() => {
+      const active = document.querySelector('#reflection-panel-aesthetics')
+      const opacity = Number(getComputedStyle(active).opacity)
+      return opacity > 0 && opacity < 1
+    })
+    await tabs.first().evaluate(el => el.click())
+    await tabs.last().evaluate(el => el.click())
+    await page.waitForFunction(() => {
+      const active = document.querySelector('#reflection-panel-future')
+      return active.getAttribute('aria-hidden') === 'false' && getComputedStyle(active).opacity === '1'
+    })
+    assert.equal(await visible.count(), 1)
+    if (editor) {
+      const search = page.locator('.dk-shell__search')
+      await page.getByText('Reflection Navigation', {exact:true}).first().waitFor({state:'attached'})
+      if (await search.isVisible()) {
+        await search.fill('Reflection Navigation')
+        await page.getByText('Content Offset', {exact:true}).first().waitFor({state:'attached'})
+        await search.fill('')
+      }
+    }
+  }
+}
+
 async function go() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const url = 'http://127.0.0.1:' + server.address().port
@@ -282,6 +354,7 @@ async function go() {
         await first.getByRole('button').click()
         assert.equal(await first.locator('figcaption').isVisible(), false)
       }
+      await checkReflectionNavigation(page, width, editor)
       await page.goto(url + '/reflection/')
       await page.locator('#cover-title').waitFor()
       assert.deepEqual(errors, [])
