@@ -281,3 +281,12 @@ The pair scales down proportionally when space is limited. At a decision
 container width of 740px or less the text stacks below the screens. Captions,
 markers, and contribution attribution stay attached to their original content.
 The Prototype-to-Text Gap slider lives in the existing Design Response group.
+
+## Section 07 · Research to Design
+
+The Research to Design heading and attribution sit above a 40:60 text-and-diagram
+grid with a 72px gutter. The diagram's first rendered text line aligns with the
+first line of the prose, accounting for both the SVG viewBox and its text metrics.
+The rows share two text columns and one centered connector column. Arrows are
+24–32px with a thin stroke and the mapping uses 16px inter-row spacing. The
+diagram stacks under the prose at smaller widths and stays an editable SVG.

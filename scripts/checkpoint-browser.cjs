@@ -213,6 +213,47 @@ async function go() {
         })
         assert.deepEqual(badAssets, [], 'Portfolio image loading')
       }
+      const mapping = page.locator('.research-to-design')
+      if (await mapping.count()) {
+        await mapping.locator('.d-connector').nth(3).waitFor({state:'attached'})
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+        const geometry = await mapping.evaluate(el => {
+          const [copy, diagram] = el.querySelector('.research-to-design__row').children
+          const range = document.createRange()
+          range.selectNodeContents(copy.querySelector('p'))
+          const firstLine = range.getClientRects()[0]
+          const titles = [...diagram.querySelectorAll('.d-title')]
+          const arrows = [...diagram.querySelectorAll('.d-connector .d-path')]
+          const left = copy.getBoundingClientRect()
+          const right = diagram.getBoundingClientRect()
+          return {
+            labelBefore: el.querySelector('h3').getBoundingClientRect().bottom <= left.top,
+            ratio: left.width / (left.width + right.width),
+            gutter: right.left - left.right,
+            textAlign: firstLine.top - titles[0].getBoundingClientRect().top,
+            stacked: right.top >= left.bottom,
+            titleXs: titles.map(title => title.querySelector('tspan').x.baseVal[0].value),
+            arrows: arrows.map(arrow => {
+              const length = arrow.getTotalLength()
+              return [length, arrow.getPointAtLength(length / 2).x, parseFloat(getComputedStyle(arrow).strokeWidth)]
+            }),
+          }
+        })
+        assert.equal(geometry.labelBefore, true)
+        assert.equal(geometry.titleXs.length, 8)
+        assert.equal(geometry.arrows.length, 4)
+        assert.ok(geometry.arrows.every(([length, , stroke]) => length >= 24 && length <= 32.1 && stroke <= 1))
+        if (width >= 1024) {
+          assert.ok(Math.abs(geometry.ratio - 0.4) < 0.002)
+          assert.ok(Math.abs(geometry.gutter - 72) < 0.1)
+          assert.ok(Math.abs(geometry.textAlign) < 1, `First rendered line alignment: ${geometry.textAlign}px`)
+          const [left, right] = geometry.titleXs
+          assert.ok(geometry.titleXs.every((x, i) => Math.abs(x - (i % 2 ? right : left)) < 0.1))
+          assert.ok(geometry.arrows.every(([length, x]) => Math.abs(x - (right - (length + 28) / 2)) < 0.1))
+        } else {
+          assert.equal(geometry.stacked, true)
+        }
+      }
       const gallery = page.getByRole('region', {name:'Original exploration screens', exact:true})
       if (await gallery.count()) {
         const geometry = await gallery.evaluate(el => {

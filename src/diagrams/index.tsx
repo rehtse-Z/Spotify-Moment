@@ -145,6 +145,7 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
     render: () => (
       <FlowDiagram
         exportName="08-research-to-design"
+        compactMapping
         title="Research → design opportunities"
         desc="Situational listening to Taste Profile Control; Subjective musical qualities to Descriptive & flexible inputs; Agency without effort to Exploring / Focused Taste & Listening Session; Personal meaning to Saving a Moment."
         rows={[

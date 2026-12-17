@@ -1,0 +1,27 @@
+.research-to-design__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  column-gap: 72px;
+  margin-block-start: var(--space-heading);
+}
+
+.research-to-design__diagram {
+  min-width: 0;
+  margin-block-start: var(--research-map-align, 0px);
+}
+
+.research-to-design__diagram > .figure {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .research-to-design__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-block);
+  }
+
+  .research-to-design__diagram {
+    margin-block-start: 0;
+  }
+}

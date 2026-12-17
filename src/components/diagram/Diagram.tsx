@@ -336,6 +336,8 @@ export interface LinkSpec extends ConnectorStyle {
   /** Links with the same axis share one centre line: a parallel mapping's
       columns, measured from the widest source and the nearest target. */
   axis?: string
+  /** The dedicated connector column, when a mapping reserves its bounds. */
+  columnGap?: [number, number]
   /** Cross-axis position: level with the headings (first title line), or the
       middle of both blocks with label and line centred as one group. */
   cross?: "heading" | "middle"
@@ -456,7 +458,9 @@ export function ConnectorLayer({ links, p }: { links: LinkSpec[]; p: DiagramPara
     const next: Measured[] = raw.map((r) => {
       if (!r) return []
       const { l, F, T } = r
-      const [g0, g1] = l.axis ? axes.get(l.axis)! : [r.g0, r.g1]
+      const [g0, g1] = l.columnGap
+        ? [Math.max(r.g0, l.columnGap[0]), Math.min(r.g1, l.columnGap[1])]
+        : l.axis ? axes.get(l.axis)! : [r.g0, r.g1]
       const gap: [number, number] = [g0, g1]
       if (l.orientation === "vertical") {
         const x = Math.min(...F.map((b) => b.x), ...T.map((b) => b.x)) + p.arrowheadSize + p.strokeWidth

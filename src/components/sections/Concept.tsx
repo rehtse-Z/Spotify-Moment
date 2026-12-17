@@ -1,3 +1,4 @@
+import { ResearchToDesign } from "./ResearchToDesign"
 import { ResearchDiagram } from "../../diagrams"
 import { PrototypeGallery } from "../PrototypeGallery"
 import { PersonalContributionLabel } from "../PersonalContributionLabel"
@@ -12,12 +13,7 @@ export function Concept() {
   const rest = cols - textCols
   return (
     <Section meta={c.section}>
-      <Grid className="block">
-        <Col span={textCols}>
-          <CopyBlock block={c.researchToDesign} />
-        </Col>
-      </Grid>
-      <ResearchDiagram id={c.researchToDesignDiagram} fallback={() => <Figure id={c.researchToDesignDiagram} className="diagram block" zoom />} />
+      <ResearchToDesign />
 
       <EditorialColumns className="block">
         <CopyBlock block={c.individual} leadClass="key-finding" />

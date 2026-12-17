@@ -53,25 +53,36 @@ export function FlowDiagram({
   desc,
   exportName,
   maxNodeWidth = 340,
+  compactMapping = false,
 }: {
   rows: Row[]
   title: string
   desc: string
   exportName: string
   maxNodeWidth?: number
+  compactMapping?: boolean
 }) {
   const { diagram: dial } = useLayout()
   const t = useTokens()
   const [ref, containerWidth] = useContainerWidth<HTMLDivElement>()
-  const p = { ...dial, nodeMinHeight: 0 }
+  const p = {
+    ...dial,
+    nodeMinHeight: 0,
+    ...(compactMapping ? {
+      arrowLength: Math.max(24, Math.min(32, dial.arrowLength)),
+      strokeWidth: Math.min(1, dial.strokeWidth),
+      internalPadding: 0,
+    } : {}),
+  }
+  const rowGap = compactMapping ? 16 : ROW_GAP
 
   const available = Math.min(dial.diagramWidth, containerWidth || dial.diagramWidth)
   const stages = rows.flatMap((row) => row.stages)
   const labelWidth = (text: string) => (t ? measure(text, `${dial.labelSize + 1}px ${t.fontBody}`) : 0)
   // Column spacing holds the arrow (or its label) plus a gutter on each side.
   const spacing = Math.max(
-    dial.nodeSpacing,
-    dial.arrowLength + 2 * dial.nodeGutter,
+    compactMapping ? 0 : dial.nodeSpacing,
+    p.arrowLength + 2 * p.nodeGutter,
     ...stages.flatMap((s) => [s.label, s.labelBack].map((l) => (l ? labelWidth(l) + 2 * dial.nodeGutter : 0))),
   )
   // One column grid for every row, taken from the row with the most stages.
@@ -79,7 +90,14 @@ export function FlowDiagram({
   const grows = gridRow.stages.map((s) => s.grow ?? 1)
   const totalGrow = grows.reduce((a, b) => a + b, 0)
   const inner = available - (grows.length - 1) * spacing
-  const columns = grows.map((g) => Math.min((inner * g) / totalGrow, maxNodeWidth * g))
+  let columns = grows.map((g) => Math.min((inner * g) / totalGrow, maxNodeWidth * g))
+  if (compactMapping && t && columns.length === 2) {
+    const font = `500 ${p.titleSize}px ${t.fontHeading}`
+    const left = Math.min(inner * 0.46, Math.max(MIN_COLUMN,
+      ...rows.flatMap(row => row.stages[0].nodes.map(node => measure(node.title, font))),
+    ))
+    columns = [left, inner - left]
+  }
   // Stack only when a column cannot hold its longest word or label.
   const minColumn = t
     ? Math.max(
@@ -118,7 +136,8 @@ export function FlowDiagram({
         labelBack: stage.labelBack,
         fan,
         variants: fan ? stage.nodes.map((n) => (n.branch === "dashed" ? "dashed" : stage.link === "dashed" ? "dashed" : "solid")) : undefined,
-        axis: mapping && !vertical ? "mapping" : undefined,
+        axis: mapping && !vertical && !compactMapping ? "mapping" : undefined,
+        columnGap: compactMapping && !vertical ? [columns[0], columns[0] + spacing] : undefined,
         // A labelled relationship between two blocks centres on both blocks
         // as one group; process arrows follow the DialKit alignment.
         cross: labeled || dial.verticalAlignment === "middle" ? "middle" : "heading",
@@ -151,9 +170,9 @@ export function FlowDiagram({
             y = n.y + n.height + (ni < stage.nodes.length - 1 ? STAGE_GAP : 0)
           })
         })
-        y += row.label ? LABELED_ROW_GAP : ROW_GAP
+        y += row.label ? LABELED_ROW_GAP : rowGap
       })
-      height = y - (rows.at(-1)!.label ? LABELED_ROW_GAP : ROW_GAP)
+      height = y - (rows.at(-1)!.label ? LABELED_ROW_GAP : rowGap)
     } else {
       const xs = columns.map((_, i) => columns.slice(0, i).reduce((a, c) => a + c + spacing, 0))
       rows.forEach((row, ri) => {
@@ -182,9 +201,9 @@ export function FlowDiagram({
           })
           if (si > 0) links.push(linkFor(ri, si, row.stages[si], row.stages[si - 1], false))
         })
-        y += rowH + (row.label ? LABELED_ROW_GAP : ROW_GAP)
+        y += rowH + (row.label ? LABELED_ROW_GAP : rowGap)
       })
-      height = y - (rows.at(-1)!.label ? LABELED_ROW_GAP : ROW_GAP)
+      height = y - (rows.at(-1)!.label ? LABELED_ROW_GAP : rowGap)
     }
     body = (
       <>
