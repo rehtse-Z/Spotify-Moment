@@ -1,0 +1,130 @@
+/* ── DialKit editor refinements · DEV ONLY (Esther, 2026-12-17) ─────────
+   Loaded only on the dev server (DesignProvider). Never touches the portfolio's
+   own styles; every selector is scoped to DialKit's root or to html.dk-docked.
+
+   Root cause of the clipped groups (DialKit 3.0.1): with more than one panel,
+   DialKit sets data-multiple="true" and turns the panel list into a fixed-height
+   grid (height: panel room − title) whose sections clip their overflow. It
+   budgets space for two section titles; this site has 16 panels, so 15 closed
+   headers (15 × 40px) leave the open group ~100px, which is one or two rows.
+   Fix: let the list and every group size to their content and scroll the whole
+   panel instead (DialKit's panel-inner already scrolls). Setting
+   --dial-clip-sections to 0 makes DialKit fold groups with its normal
+   (non-grid) animation path. */
+.dialkit-panel[data-multiple="true"] .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner {
+  height: auto !important;
+  max-height: none !important;
+  --dial-clip-sections: 0;
+}
+.dialkit-panel .dialkit-panel-controls > .dialkit-folder-content > .dialkit-folder-inner {
+  max-height: none !important;
+}
+
+/* Width: 340px default, resizable 280–480px (--dk-width set by DialKitShell). */
+.dialkit-panel-inner:not([data-collapsed="true"]) {
+  width: var(--dk-width, 340px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  overscroll-behavior: contain;
+}
+
+/* Wrapper toolbar: sits under DialKit's sticky header and stays visible. */
+.dk-shell {
+  position: sticky;
+  top: 40px;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+  padding: 6px 0 8px;
+  background: var(--surface, #fff);
+  font: 500 12px/16px system-ui, -apple-system, sans-serif;
+  color: #111;
+}
+.dk-shell__search {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.03);
+  font: inherit;
+  font-weight: 400;
+  font-size: 16px; /* no iOS zoom */
+  color: inherit;
+}
+@media (pointer: fine) { .dk-shell__search { font-size: 13px; } }
+.dk-shell__search:focus-visible { outline: 2px solid #111; outline-offset: 1px; }
+.dk-shell__row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.dk-shell__chip,
+.dk-shell__btn {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.05);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+.dk-shell__chip:hover,
+.dk-shell__btn:hover { background: rgba(0, 0, 0, 0.09); }
+.dk-shell__chip:active,
+.dk-shell__btn:active { transform: scale(0.97); }
+.dk-shell__chip[aria-pressed="true"],
+.dk-shell__btn[aria-pressed="true"] { background: #111; color: #fff; }
+.dk-shell__chip:focus-visible,
+.dk-shell__btn:focus-visible { outline: 2px solid #111; outline-offset: 1px; }
+.dk-shell__spacer { flex: 1; }
+.dk-shell__empty { padding: 8px 2px; font-weight: 400; color: #666; }
+
+/* Filtering: hidden groups and rows. */
+.dialkit-panel .dk-hidden { display: none !important; }
+
+/* Resize handle on the panel's inner edge. */
+.dk-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 8px;
+  z-index: 5;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.dk-resize::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 2px;
+  height: 32px;
+  margin-top: -16px;
+  border-radius: 1px;
+  background: rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.dk-resize:hover::after,
+.dk-resize[data-active]::after { opacity: 1; }
+.dialkit-panel-inner { position: relative; }
+
+/* Docked sidebar: the panel takes a column on the right and the page makes room. */
+html.dk-docked body { margin-right: var(--dk-width, 340px); }
+html.dk-docked .dialkit-panel {
+  position: fixed !important;
+  inset: 0 0 0 auto !important;
+  transform: none !important;
+  translate: none !important;
+}
+html.dk-docked .dialkit-panel-inner:not([data-collapsed="true"]) {
+  height: 100dvh;
+  max-height: 100dvh !important;
+  border-radius: 0 !important;
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.08) !important;
+}
+html.dk-docked.dk-collapsed body { margin-right: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-shell__chip, .dk-shell__btn, .dk-resize::after { transition: none; }
+}

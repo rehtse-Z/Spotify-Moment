@@ -1,0 +1,15 @@
+/* ── Phonic Trial · LOCAL EVALUATION ONLY (Esther, 2026-12-17) ──────────
+   Loaded only in development (see DesignProvider.tsx). The faces come from the
+   copies installed on this Mac (/Library/Fonts/PhonicTrial-*.otf) through
+   local(); no font file is copied, converted, bundled or deployed.
+   Production keeps the Geist fallback until a webfont licence is confirmed.
+   Installed family: "Phonic Trial" (Schick Toikka, v1.002).
+   Weights: Light 300, Regular 400, Medium 500, Bold 700, each with Italic. */
+@font-face { font-family: "Phonic Local"; font-weight: 300; font-style: normal; src: local("Phonic Trial Light"), local("PhonicTrial-Light"); }
+@font-face { font-family: "Phonic Local"; font-weight: 300; font-style: italic; src: local("Phonic Trial Light Italic"), local("PhonicTrial-LightItalic"); }
+@font-face { font-family: "Phonic Local"; font-weight: 400; font-style: normal; src: local("Phonic Trial Regular"), local("PhonicTrial-Regular"); }
+@font-face { font-family: "Phonic Local"; font-weight: 400; font-style: italic; src: local("Phonic Trial Regular Italic"), local("PhonicTrial-RegularItalic"); }
+@font-face { font-family: "Phonic Local"; font-weight: 500; font-style: normal; src: local("Phonic Trial Medium"), local("PhonicTrial-Medium"); }
+@font-face { font-family: "Phonic Local"; font-weight: 500; font-style: italic; src: local("Phonic Trial Medium Italic"), local("PhonicTrial-MediumItalic"); }
+@font-face { font-family: "Phonic Local"; font-weight: 700; font-style: normal; src: local("Phonic Trial Bold"), local("PhonicTrial-Bold"); }
+@font-face { font-family: "Phonic Local"; font-weight: 700; font-style: italic; src: local("Phonic Trial Bold Italic"), local("PhonicTrial-BoldItalic"); }

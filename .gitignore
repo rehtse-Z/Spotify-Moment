@@ -1,0 +1,41 @@
+node_modules
+dist
+.DS_Store
+source-exports
+
+# Paid course skills and agent config (not for Git or deploy)
+.claude/
+.agents/
+.codex/
+.cursor/
+skills-lock.json
+# Credentials
+.env
+.env.*
+# Phase 03A review screenshots (local)
+phase-03a-screens/
+snapshots/
+
+# Private research asset inbox (participant material, never commit or serve)
+asset-inbox/
+
+# ── Release v1.0: keep private and working material out of the public repo ──
+# Private research handoff (internal Google Docs links, FigJam/Figma keys)
+spotify-portfolio-handoff/
+# Internal review reports and research notes (contain source keys, teammate names)
+ART-DIRECTION-RESEARCH.md
+ASSET-REVIEW.md
+PHASE-*.md
+# Local screenshots, cover drafts and Playwright output
+phase-03b-screens/
+submission-cover/
+# Unrelated folder
+Project 1/
+# Trial fonts (Phonic Trial is licensed for local evaluation only)
+*.otf
+*.ttf
+*.woff
+*.woff2
+# Vercel local link
+.vercel/
+*.log

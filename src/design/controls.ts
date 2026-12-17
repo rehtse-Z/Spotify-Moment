@@ -1,0 +1,316 @@
+/**
+ * DialKit control panels.
+ *
+ * The defaults below ARE the site's design tokens. In development, the DialKit
+ * panel edits them live; its "Save" button writes the chosen values back into
+ * this file (via the dialkit/vite plugin). In production the panel is hidden and
+ * these defaults are used as they are.
+ *
+ * Keep each config as an inline object literal so Save can find and rewrite it.
+ */
+import { useDialKit } from "dialkit"
+
+/** Persist values, versions and thumbnails across reloads, in development only. */
+const persist = import.meta.env.DEV
+
+const FONT_STACKS = [
+  // Phonic Trial: local evaluation only. "Phonic Local" is defined in
+  // styles/fonts-local-dev.css (dev only); in production the stack falls back to Geist.
+  { value: '"Phonic Local", "Geist Variable", Geist, system-ui, sans-serif', label: "Phonic Trial (local, dev)" },
+  { value: '"Geist Variable", Geist, system-ui, sans-serif', label: "Geist" },
+  { value: '"Helvetica Neue", Helvetica, Arial, sans-serif', label: "Helvetica" },
+  { value: "Arial, Helvetica, sans-serif", label: "Arial" },
+  { value: 'system-ui, -apple-system, "Segoe UI", sans-serif', label: "System UI" },
+  { value: 'Georgia, "Times New Roman", serif', label: "Georgia" },
+  { value: '"Times New Roman", Times, serif', label: "Times" },
+  { value: 'ui-monospace, "SF Mono", Menlo, monospace', label: "Monospace" },
+  // Sticky-note face, from the original DES 481 FigJam coding notes (Roboto Mono Medium,
+  // SIL OFL 1.1, bundled via @fontsource/roboto-mono). Kept above Geist Mono so
+  // GEIST_MONO stays the last entry.
+  { value: '"Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace', label: "Roboto Mono (FigJam original)" },
+  { value: '"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace', label: "Geist Mono" },
+]
+
+const GEIST_MONO = FONT_STACKS[FONT_STACKS.length - 1].value
+const PHONIC = FONT_STACKS[0].value
+const GEIST = FONT_STACKS[1].value
+/** Phonic for local evaluation; production keeps Geist until a webfont licence is confirmed. */
+const TEXT_FONT = import.meta.env.DEV ? PHONIC : GEIST
+
+export function useGlobalLayout() {
+  return useDialKit(
+    "Global Layout",
+    {
+      contentMaxWidth: [1440, 960, 1920, 10],
+      pageMargin: [64, 16, 200, 1],
+      gridColumns: [12, 4, 16, 1],
+      gridGutter: [24, 0, 64, 1],
+      sectionSpacing: [0, 0, 240, 1],
+      verticalPadding: [96, 24, 240, 1],
+      showGridOverlay: false,
+      // Two-column editorial text (Esther, 2026-12-17): ~8–10 words per line at 1440.
+      twoColumnTextMaxWidth: [440, 320, 640, 5],
+      twoColumnGutter: [120, 24, 240, 1],
+      twoColumnRatio: [0.5, 0.3, 0.7, 0.05],
+      twoColumnBreakpoint: [900, 600, 1200, 10],
+    },
+    { id: "global-layout", persist },
+  )
+}
+
+export function useTypography() {
+  return useDialKit(
+    "Typography",
+    {
+      // Phase 03B (Quiet Editorial): Geist for text, a compact scale.
+      // Phase 02 values in comments.
+      headingFont: { type: "select", options: FONT_STACKS, default: TEXT_FONT }, // 03B Geist; Phase 02 Helvetica
+      bodyFont: { type: "select", options: FONT_STACKS, default: TEXT_FONT }, // 03B Geist; Phase 02 Helvetica
+      labelFont: { type: "select", options: FONT_STACKS, default: GEIST_MONO },
+      displaySize: [48, 32, 120, 1], // 64
+      sectionHeadingSize: [28, 18, 72, 1], // 32
+      bodySize: [16, 13, 24, 0.5], // 17
+      captionSize: [12, 9, 16, 0.5],
+      labelSize: [11, 9, 16, 0.5],
+      keyFindingSize: [22, 18, 56, 1], // 28
+      headingWeight: [500, 300, 800, 10],
+      bodyWeight: [400, 300, 600, 100],
+      letterSpacing: [-0.015, -0.08, 0.1, 0.005], // -0.02
+      labelLetterSpacing: [0.04, 0, 0.2, 0.01], // 0.06
+      lineHeight: [1.6, 1.1, 2, 0.05], // 1.5
+      headingLineHeight: [1.18, 0.9, 1.5, 0.01], // 1.1
+    },
+    { id: "typography", persist, defaultCollapsed: true },
+  )
+}
+
+export function useAppearance() {
+  return useDialKit(
+    "Appearance",
+    {
+      background: { type: "color", default: "#ffffff", allowGradient: false },
+      text: { type: "color", default: "#000000", allowGradient: false },
+      secondaryText: { type: "color", default: "#6b6b6b", allowGradient: false },
+      accent: { type: "color", default: "#1DB954", allowGradient: false },
+      accentText: { type: "color", default: "#127A3A", allowGradient: false },
+      divider: { type: "color", default: "#d4d4d4", allowGradient: false },
+      placeholder: { type: "color", default: "#ececec", allowGradient: false },
+      dividerThickness: [1, 0.5, 4, 0.5],
+      cornerRadius: [0, 0, 24, 1],
+    },
+    { id: "appearance", persist, defaultCollapsed: true },
+  )
+}
+
+export function useHeroControls() {
+  return useDialKit(
+    "Hero & Facts Panel",
+    {
+      heroWidth: [8, 4, 10, 1],
+      factsPanelWidth: [4, 2, 8, 1],
+      columnGap: [24, 0, 96, 1],
+      titleSpacing: [16, 0, 80, 1],
+      deviceHeight: [460, 280, 680, 1],
+      deviceGap: [24, 0, 80, 1],
+      imagePosition: {
+        type: "select",
+        options: [
+          { value: "left", label: "Hero left" },
+          { value: "right", label: "Hero right" },
+          { value: "top", label: "Hero above facts" },
+        ],
+        default: "left",
+      },
+    },
+    { id: "hero-facts", persist, defaultCollapsed: true },
+  )
+}
+
+export function useOverviewControls() {
+  return useDialKit(
+    "Project Overview",
+    {
+      columnRatio: [0.5, 0.35, 0.65, 0.01],
+      columnGap: [72, 24, 160, 1],
+      textWidth: [520, 360, 720, 10],
+      blockSpacing: [56, 16, 120, 1],
+      galleryWidth: [980, 720, 1312, 10],
+      screenHeight: [560, 360, 760, 1],
+      screenGap: [56, 16, 140, 1],
+      spaceAboveGallery: [112, 32, 240, 1],
+      spaceBelowGallery: [48, 0, 200, 1],
+    },
+    { id: "project-overview", persist, defaultCollapsed: true },
+  )
+}
+
+export function useTurningPointControls() {
+  return useDialKit(
+    "Turning Points",
+    {
+      titleSize: [30, 22, 44, 1],
+      titleWeight: [500, 400, 700, 100],
+      labelSize: [11, 9, 14, 0.5],
+      bodySize: [15.5, 14, 18, 0.5],
+      bodyLineHeight: [1.45, 1.25, 1.8, 0.05],
+      bodyLetterSpacing: [0, -0.02, 0.03, 0.005],
+      textMaxWidth: [410, 280, 540, 10],
+      columnGap: [36, 24, 64, 1],
+      changedWeight: [500, 400, 700, 100],
+      verticalSpacing: [56, 32, 120, 1],
+      headToColumns: [24, 12, 56, 1],
+    },
+    { id: "turning-points", persist, defaultCollapsed: true },
+  )
+}
+
+/** Section 01, Quiet Editorial (values carried over from the approved Proto D panel). */
+export function useFirstScreenControls() {
+  return useDialKit(
+    "First Screen",
+    {
+      titleSize: [40, 28, 64, 1],
+      titleLeading: [1.12, 0.95, 1.4, 0.01],
+      titleTracking: [-0.025, -0.06, 0.02, 0.005],
+      subtitleSize: [20, 15, 28, 0.5],
+      measure: [520, 420, 720, 10],
+      metaSize: [13, 11, 16, 0.5],
+      topSpace: [72, 16, 160, 1],
+      blockGap: [32, 12, 72, 1],
+      // Full-viewport hero (Esther, 2026-12-17): % of the small viewport height, minus the header.
+      heroHeight: [100, 50, 100, 1],
+      verticalAlignment: { type: "select", options: ["top", "center", "bottom"], default: "center" },
+    },
+    { id: "first-screen", persist, defaultCollapsed: true },
+  )
+}
+
+/** The Esther label (components/PersonalContributionLabel.tsx). Its background is the
+ *  Sticky Notes background, so it has no colour control of its own. */
+export function useContributionLabelControls() {
+  return useDialKit(
+    "Contribution Label",
+    {
+      fontSize: [10.5, 9, 13, 0.5],
+      paddingY: [3, 0, 8, 1],
+      paddingX: [8, 2, 16, 1],
+      cornerRadius: [2, 0, 8, 1],
+      headingGap: [8, 2, 24, 1],
+      textColor: { type: "color", default: "#111111", allowGradient: false },
+    },
+    { id: "contribution-label", persist, defaultCollapsed: true },
+  )
+}
+
+/** One panel for every reconstructed sticky note (components/StickyNote.tsx). */
+export function useStickyNoteControls() {
+  return useDialKit(
+    "Sticky Notes",
+    {
+      widthColumns: [3, 2, 6, 1],
+      background: { type: "color", default: "#F3EAED", allowGradient: false },
+      // Defaults stay Geist Mono 400 (Esther, 2026-12-17: she tunes the face in DialKit).
+      // FigJam coding notes for reference: Roboto Mono Medium, 16px, 150%, -1.1% (in the select).
+      fontFamily: { type: "select", options: FONT_STACKS, default: GEIST_MONO },
+      fontSize: [12, 10, 16, 0.5],
+      fontWeight: [400, 300, 700, 100],
+      lineHeight: [1.5, 1.3, 1.8, 0.05],
+      letterSpacing: [0, -0.03, 0.04, 0.001],
+      padding: [20, 12, 32, 1],
+      gap: [24, 8, 48, 1],
+    },
+    { id: "sticky-notes", persist, defaultCollapsed: true },
+  )
+}
+
+/** Hairline between every visual and its caption (Esther, 2026-12-17). Shared by all figures. */
+export function useFigureDividerControls() {
+  return useDialKit(
+    "Figure Divider",
+    {
+      visible: true,
+      thickness: [0.5, 0.25, 2, 0.25],
+      color: { type: "color", default: "#C8C8C8", allowGradient: false },
+      spaceAbove: [12, 0, 32, 1],
+      spaceBelow: [8, 0, 32, 1],
+    },
+    { id: "figure-divider", persist, defaultCollapsed: true },
+  )
+}
+
+/** Dev only: SVG export moved out of the page into DialKit (Esther, 2026-12-17). */
+export function useDiagramExportControls(onAction: (action: string) => void) {
+  return useDialKit(
+    "Diagram Export",
+    {
+      exportVisible: { type: "action", label: "Export diagram in view (SVG)" },
+      exportAll: { type: "action", label: "Export all diagrams (SVG)" },
+    },
+    { id: "diagram-export", defaultCollapsed: true, onAction },
+  )
+}
+
+export function useDiagramControls() {
+  return useDialKit(
+    "Diagrams",
+    {
+      diagramWidth: [1000, 560, 1312, 10],
+      nodeWidth: [248, 180, 340, 1],
+      nodeMinHeight: [150, 90, 260, 1],
+      nodeSpacing: [72, 32, 160, 1],
+      internalPadding: [14, 0, 32, 1],
+      arrowLength: [44, 16, 120, 1],
+      arrowheadSize: [6, 3, 12, 0.5],
+      strokeWidth: [1, 0.5, 2.5, 0.25],
+      labelSize: [11, 9, 14, 0.5],
+      titleSize: [19, 14, 28, 0.5],
+      bodySize: [14, 12, 18, 0.5],
+    },
+    { id: "diagrams", persist, defaultCollapsed: true },
+  )
+}
+
+export function useResearchControls() {
+  return useDialKit(
+    "Research Sections",
+    {
+      artifactScale: [1, 0.5, 1, 0.01],
+      textColumnWidth: [7, 4, 12, 1],
+      imageToTextRatio: [0.58, 0.3, 0.75, 0.01],
+      turningPointSpacing: [24, 0, 96, 1],
+      evidenceBlockSpacing: [24, 0, 96, 1],
+      diagramMaxWidth: [1000, 480, 1440, 10],
+      quoteTypography: {
+        size: [20, 14, 40, 1],
+        lineHeight: [1.35, 1.1, 1.8, 0.05],
+        italic: false,
+      },
+    },
+    { id: "research-sections", persist, defaultCollapsed: true },
+  )
+}
+
+export function useDesignResponseControls() {
+  return useDialKit(
+    "Design Response",
+    {
+      prototypeScale: [1, 0.5, 1, 0.01],
+      screenSpacing: [24, 0, 120, 1],
+      annotationWidth: [5, 3, 7, 1],
+      annotationSpacing: [16, 0, 64, 1],
+      annotationMarkerSize: [24, 14, 48, 1],
+      flowScreenWidth: [168, 100, 320, 1],
+    },
+    { id: "design-response", persist, defaultCollapsed: true },
+  )
+}
+
+export function useMotionControls() {
+  return useDialKit(
+    "Motion",
+    {
+      transitionMs: [200, 0, 800, 10],
+    },
+    { id: "motion", persist, defaultCollapsed: true },
+  )
+}
