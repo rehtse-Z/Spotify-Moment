@@ -31,6 +31,7 @@ import {
   useTurningPointControls,
   useStickyNoteControls,
   useResearchBoardControls,
+  useEditorialBlockquoteControls,
   useContributionLabelControls,
   useFigureDividerControls,
   useDiagramExportControls,
@@ -94,6 +95,7 @@ export function DesignProvider({ children }: { children: ReactNode }) {
   const dg = useDiagramControls()
   const rq = useResearchQuestionControls()
   const tp = useTurningPointControls()
+  const editorialQuote = useEditorialBlockquoteControls()
   const board = useResearchBoardControls()
   const sn = useStickyNoteControls()
   const cl = useContributionLabelControls()
@@ -158,6 +160,13 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--gallery-space-above": px(ov.spaceAboveGallery),
       "--gallery-space-below": px(ov.spaceBelowGallery),
       // Sticky notes: one token set for every note (components/StickyNote.tsx)
+      "--editorial-quote-divider": editorialQuote.dividerColor,
+      "--editorial-quote-thickness": px(editorialQuote.dividerThickness),
+      "--editorial-quote-size": px(t.bodySize + editorialQuote.typography.sizeOffset),
+      "--editorial-quote-line-height": t.lineHeight + editorialQuote.typography.lineHeightOffset,
+      "--editorial-quote-weight": editorialQuote.typography.weight,
+      "--editorial-quote-inset": px(editorialQuote.spacing.dividerInset),
+      "--editorial-quote-paragraph-gap": px(editorialQuote.spacing.paragraphGap),
       "--board-min": px(board.minimumNoteWidth),
       "--board-height": px(board.sharedNoteHeight),
       "--board-max": px(board.maximumPreferredNoteWidth),

@@ -326,3 +326,19 @@ export function useResearchBoardControls() {
     showScrollbar: true,
   }, { id: "research-board", persist, defaultCollapsed: true })
 }
+
+export function useEditorialBlockquoteControls() {
+  return useDialKit("Editorial Blockquote", {
+    dividerColor: { type: "color", default: "#F3EAED", allowGradient: false },
+    dividerThickness: [1.5, 1, 2, 0.1],
+    typography: {
+      sizeOffset: [0, -2, 6, 0.5],
+      lineHeightOffset: [0, -0.1, 0.3, 0.05],
+      weight: [400, 300, 600, 100],
+    },
+    spacing: {
+      dividerInset: [28, 12, 56, 1],
+      paragraphGap: [16, 8, 40, 1],
+    },
+  }, { id: "editorial-blockquote", persist, defaultCollapsed: true })
+}

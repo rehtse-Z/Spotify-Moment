@@ -1,3 +1,4 @@
+import { EditorialBlockquote } from "../EditorialBlockquote"
 import { ResearchDiagram } from "../../diagrams"
 import { PersonalContributionLabel } from "../PersonalContributionLabel"
 import { HorizontalResearchBoard, StickyNote, StickyNoteGroup } from "../StickyNote"
@@ -170,10 +171,11 @@ export function Synthesis() {
             <CopyBlock block={c.analytical} leadClass="key-finding" />
           </Col>
           <Col span={rest}>
-            <StickyNoteGroup caption="Synthesis board · written by me during synthesis">
-              <StickyNote note={translationGapNote} />
-            </StickyNoteGroup>
-            <p className="caption">{c.analytical.stickyNote}</p>
+            <EditorialBlockquote
+              title={translationGapNote.title}
+              paragraphs={translationGapNote.body}
+              caption={c.analytical.quoteCaption}
+            />
           </Col>
         </Grid>
         <ResearchDiagram id={c.analytical.diagram} fallback={() => <Figure id={c.analytical.diagram} className="diagram" zoom />} />

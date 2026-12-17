@@ -24,7 +24,7 @@ const CATEGORIES: Category[] = ["All", "Global", "Sections", "Components", "Moti
 const GROUPS: Record<Exclude<Category, "All">, string[]> = {
   Global: ["Global Layout", "Typography", "Appearance"],
   Sections: ["First Screen", "Device Screens", "Project Overview", "Research Sections", "Research Questions", "Turning Points", "Design Response"],
-  Components: ["Diagrams", "Sticky Notes", "Contribution Label", "Figure Divider", "Quote Typography", "Diagram Export"],
+  Components: ["Diagrams", "Sticky Notes", "Editorial Blockquote", "Contribution Label", "Figure Divider", "Quote Typography", "Diagram Export"],
   Motion: ["Motion"],
 }
 const categoryOf = (title: string): Exclude<Category, "All"> =>

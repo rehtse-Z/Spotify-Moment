@@ -166,7 +166,7 @@ export const synthesis = {
       "Listeners often express musical intentions through feelings, atmosphere, and subjective associations. Yet these intentions are not always easy to communicate through existing categories, search terms, or listening history.",
       "I began to see personalization not only as a problem of recommendation accuracy, but also as a problem of communication between human experience and algorithmic interpretation.",
     ],
-    stickyNote: "Original board text, written by me during synthesis. It is my interpretation, not a participant quote and not a verified description of recommendation architecture.",
+    quoteCaption: "My original synthesis note, reproduced verbatim. Personal interpretation, not a verified system architecture.",
     diagram: "dTranslationGap" as AssetId,
   },
 

@@ -66,6 +66,54 @@ function ArrowColumn({ p }: { p: DiagramParams }) {
   )
 }
 
+/** Center the labeled connector between the rendered bounds of two text blocks. */
+function CenteredLabeledLink({ left, right, label, length, p }: {
+  left: NodeLayout
+  right: NodeLayout
+  label: string
+  length: number
+  p: DiagramParams
+}) {
+  const leftRef = useRef<SVGGElement>(null)
+  const rightRef = useRef<SVGGElement>(null)
+  const linkRef = useRef<SVGGElement>(null)
+  const [offset, setOffset] = useState({ x: 0, y: 0 })
+
+  useLayoutEffect(() => {
+    const align = () => {
+      if (!leftRef.current || !rightRef.current || !linkRef.current) return
+      const a = leftRef.current.getBBox()
+      const b = rightRef.current.getBBox()
+      const link = linkRef.current.getBBox()
+      setOffset({
+        x: (a.x + a.width + b.x) / 2 - (link.x + link.width / 2),
+        y: (Math.min(a.y, b.y) + Math.max(a.y + a.height, b.y + b.height)) / 2 - (link.y + link.height / 2),
+      })
+    }
+
+    align()
+    const frame = requestAnimationFrame(align)
+    // SVG text can trigger a font download after the diagram first mounts.
+    document.fonts.addEventListener("loadingdone", align)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.fonts.removeEventListener("loadingdone", align)
+    }
+  }, [left, right, label, length, p])
+
+  return (
+    <>
+      <g ref={leftRef}><DNode n={left} p={p} /></g>
+      <g ref={rightRef}><DNode n={right} p={p} /></g>
+      <g transform={`translate(${offset.x} ${offset.y})`}>
+        <g ref={linkRef}>
+          <DArrow a={{ x: -length / 2, y: 0 }} b={{ x: length / 2, y: 0 }} p={p} label={label} dashed />
+        </g>
+      </g>
+    </>
+  )
+}
+
 export function FlowDiagram({
   rows,
   title,
@@ -73,6 +121,7 @@ export function FlowDiagram({
   exportName,
   maxNodeWidth = 340,
   centerArrowColumn = false,
+  centerLabeledLink = false,
 }: {
   rows: Row[]
   title: string
@@ -80,6 +129,7 @@ export function FlowDiagram({
   exportName: string
   maxNodeWidth?: number
   centerArrowColumn?: boolean
+  centerLabeledLink?: boolean
 }) {
   const { diagram: dial } = useLayout()
   const t = useTokens()
@@ -189,6 +239,22 @@ export function FlowDiagram({
               {row.label}
             </text>,
           )
+        }
+        const [left, right] = placed
+        if (centerLabeledLink && placed.length === 2 && left.nodes.length === 1 &&
+            right.nodes.length === 1 && right.stage.link === "dashed" && right.stage.label) {
+          els.push(
+            <CenteredLabeledLink
+              key={`link${ri}`}
+              left={left.nodes[0]}
+              right={right.nodes[0]}
+              label={right.stage.label}
+              length={Math.min(p.arrowLength, spacing - 20)}
+              p={p}
+            />,
+          )
+          y += rowH + ROW_GAP
+          return
         }
         placed.forEach((s, si) => {
           s.nodes.forEach((n, ni) => els.push(<DNode key={`n${ri}-${si}-${ni}`} n={n} p={p} />))

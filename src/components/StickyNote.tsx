@@ -2,8 +2,7 @@
  * StickyNote · the one component for every reconstructed research note.
  *
  * Use it for: board notes rebuilt as type from src/content/board-notes.ts
- * (framing / design-decision notes, code notes, Top Line assumption cards,
- * the Translation Gap note).
+ * (framing / design-decision notes, code notes, and Top Line assumption cards).
  * Do not use it for: original FigJam screenshots (use <Figure>, never recolour
  * them), participant quotes (use the quote figure), or general callouts.
  *
@@ -17,16 +16,10 @@
  *     {notes.map((n, i) => <StickyNote key={i} note={n} />)}
  *   </StickyNoteGroup>
  */
+import { ResearchText } from "./ResearchText"
 import { FigureCaption, FigureDivider } from "./primitives"
 import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react"
 import type { BoardNote } from "../content/board-notes"
-
-/** Renders **bold** spans: emphasis carried over from the original note. */
-function rich(text: string): ReactNode {
-  return text.split(/(\*\*[^*]+\*\*)/).map((part, i) =>
-    part.startsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>,
-  )
-}
 
 function Body({ note }: { note: BoardNote }) {
   switch (note.kind) {
@@ -34,10 +27,10 @@ function Body({ note }: { note: BoardNote }) {
       return (
         <>
           {note.body.map((p, i) => (
-            <p key={i}>{rich(p)}</p>
+            <p key={i}><ResearchText text={p} /></p>
           ))}
           <p className="sticky-note__gap">Design decision:</p>
-          <p>{rich(note.decision)}</p>
+          <p><ResearchText text={note.decision} /></p>
         </>
       )
     case "card":
@@ -48,7 +41,7 @@ function Body({ note }: { note: BoardNote }) {
           </p>
           {note.body.map((p, i) => (
             <p key={i} className="sticky-note__gap">
-              {rich(p)}
+              <ResearchText text={p} />
             </p>
           ))}
         </>

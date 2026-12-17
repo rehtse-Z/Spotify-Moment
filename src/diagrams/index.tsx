@@ -124,6 +124,7 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
     render: () => (
       <FlowDiagram
         exportName="07-translation-gap"
+        centerLabeledLink
         title="The translation gap"
         desc="Subjective intention (human experience): emotion, texture, atmosphere, memory, intuition. Interpretable signals (system inputs): genre, keywords, references, listening history, preferences. Between them, the translation gap."
         rows={[
