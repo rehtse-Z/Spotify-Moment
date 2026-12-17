@@ -77,3 +77,27 @@ Review both output directories before publishing. Never upload the checkout.
 Quiet Editorial · Current Build remains the sole baseline. Keep the five anchor links and omit the duplicate flow diagram. Preserve the full-column Code 22 / Code 03 pair. Only Theme 01–03 use HorizontalResearchBoard with shared StickyNote typography, measured widths, equal heights per row, 24px gaps and native keyboard, touch and mouse scrolling. Keep theme labels beside keywords without arrows. Omit the standalone novelty question while retaining report questions and original notes.
 
 Keep all six board controls in DialKit. Browser adjustments persist per origin. Pending before a new production release, confirm any browser-only overrides against committed defaults and verify both hosted builds. Never merge the development branch automatically.
+
+## Shared low-credit checkpoints
+
+Claude Code and Codex share one checkpoint tool, `~/.agent-workflow/bin/agent-checkpoint`.
+Project settings live in `.agent-workflow.conf`. The shared global hooks read it.
+
+- After each completed, validated design task, run
+  `~/.agent-workflow/bin/agent-checkpoint --agent <claude|codex> --reason task -m "Task summary" --task "Remaining work"`.
+  Add `--only <path>` (repeatable) to commit only the approved files and leave other edits uncommitted.
+  Save approved DialKit values to `src/design/controls.ts` first. The tool never deletes that file
+  and never touches browser storage.
+- The tool takes a shared lock, so two agents never run Git at the same time. It checks the
+  branch (`dev/phase-03c` only, never `main`) and blocks private folders, trial fonts, course
+  skills, credentials and internal source links. It runs `npm run build && npm run build:dialkit`,
+  then commits, pushes without force, and checks the Vercel Preview built from that commit.
+- Five-hour usage: hooks read Claude `rate_limits.five_hour` and Codex `account/rateLimits/read`.
+  At 80%, checkpoint after every sub-step. At 85%, finish and save the current task. At 90% or
+  more, start no new development tasks; a checkpoint runs automatically, and you record unfinished
+  work in `HANDOFF.md` (local, git-ignored). If usage is unknown, checkpoint at task completion.
+- When a build fails or a privacy check matches, nothing is committed. The work is kept in a local
+  `refs/agent-checkpoints/wip-*` ref. Report the blocker and do not bypass the check.
+- Production is separate. It is off in `.agent-workflow.conf` and only Esther approves a release.
+  Never push `main`, because Vercel deploys `main` to production.
+- Esther's controls: `~/.agent-workflow/bin/agent-workflow status | on | off`.

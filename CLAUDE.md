@@ -26,3 +26,27 @@ Complete each phase independently and stop at its review checkpoint before proce
 - Source of truth for copy and assets: `spotify-portfolio-handoff/` (CONTENT.md, IMPLEMENTATION.md, ASSETS.md, COURSE-REFLECTION.md, diagrams/).
 - Content lives in `src/content/`, one file per section. DialKit panels live in `src/design/controls.ts` (dev only).
 - Do not deploy publicly until Esther confirms Section 09, reviews privacy, and approves publication.
+
+## Shared low-credit checkpoints
+
+Claude Code and Codex share one checkpoint tool, `~/.agent-workflow/bin/agent-checkpoint`.
+Project settings live in `.agent-workflow.conf`. The shared global hooks read it.
+
+- After each completed, validated design task, run
+  `~/.agent-workflow/bin/agent-checkpoint --agent <claude|codex> --reason task -m "Task summary" --task "Remaining work"`.
+  Add `--only <path>` (repeatable) to commit only the approved files and leave other edits uncommitted.
+  Save approved DialKit values to `src/design/controls.ts` first. The tool never deletes that file
+  and never touches browser storage.
+- The tool takes a shared lock, so two agents never run Git at the same time. It checks the
+  branch (`dev/phase-03c` only, never `main`) and blocks private folders, trial fonts, course
+  skills, credentials and internal source links. It runs `npm run build && npm run build:dialkit`,
+  then commits, pushes without force, and checks the Vercel Preview built from that commit.
+- Five-hour usage: hooks read Claude `rate_limits.five_hour` and Codex `account/rateLimits/read`.
+  At 80%, checkpoint after every sub-step. At 85%, finish and save the current task. At 90% or
+  more, start no new development tasks; a checkpoint runs automatically, and you record unfinished
+  work in `HANDOFF.md` (local, git-ignored). If usage is unknown, checkpoint at task completion.
+- When a build fails or a privacy check matches, nothing is committed. The work is kept in a local
+  `refs/agent-checkpoints/wip-*` ref. Report the blocker and do not bypass the check.
+- Production is separate. It is off in `.agent-workflow.conf` and only Esther approves a release.
+  Never push `main`, because Vercel deploys `main` to production.
+- Esther's controls: `~/.agent-workflow/bin/agent-workflow status | on | off`.

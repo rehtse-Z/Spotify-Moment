@@ -40,3 +40,6 @@ Project 1/
 # Vercel local link
 .vercel/
 *.log
+
+# Local agent handoff (agent-workflow)
+HANDOFF.md
