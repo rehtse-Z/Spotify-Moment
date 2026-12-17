@@ -33,6 +33,7 @@ const FONT_STACKS = [
 ]
 
 const GEIST_MONO = FONT_STACKS[FONT_STACKS.length - 1].value
+const ROBOTO_MONO = FONT_STACKS[FONT_STACKS.length - 2].value
 const PHONIC = FONT_STACKS[0].value
 const GEIST = FONT_STACKS[1].value
 /** Phonic for local evaluation; production keeps Geist until a webfont licence is confirmed. */
@@ -210,13 +211,13 @@ export function useStickyNoteControls() {
     {
       widthColumns: [3, 2, 6, 1],
       background: { type: "color", default: "#F3EAED", allowGradient: false },
-      // Defaults stay Geist Mono 400 (Esther, 2026-12-17: she tunes the face in DialKit).
-      // FigJam coding notes for reference: Roboto Mono Medium, 16px, 150%, -1.1% (in the select).
-      fontFamily: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: GEIST_MONO },
+      // Every note: Roboto Mono Medium, the face of the original FigJam coding notes
+      // (16px / 150% / -1.1% on 416px notes; 12px keeps that ratio at ~310px). Esther, 2026-12-17.
+      fontFamily: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: ROBOTO_MONO },
       fontSize: [12, 10, 16, 0.5],
-      fontWeight: [400, 300, 700, 100],
+      fontWeight: [500, 300, 700, 100],
       lineHeight: [1.5, 1.3, 1.8, 0.05],
-      letterSpacing: [0, -0.03, 0.04, 0.001],
+      letterSpacing: [-0.011, -0.03, 0.04, 0.001],
       padding: [20, 12, 32, 1],
       gap: [24, 8, 48, 1],
     },

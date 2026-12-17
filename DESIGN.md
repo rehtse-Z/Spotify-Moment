@@ -54,8 +54,9 @@ Secondary descriptions and captions stay gray.
   dev builds only). Production falls back to Geist until a Phonic webfont
   licence is confirmed. Never bundle, convert or commit the trial files.
 - Labels, metadata, section numbers, contribution labels: Geist Mono.
-- Reconstructed sticky notes: Geist Mono by default; Roboto Mono Medium (the face of the original
-  FigJam coding notes, SIL OFL 1.1) is selectable in DialKit.
+- Reconstructed sticky notes (all of them): Roboto Mono Medium 500, 12px, line height 1.5, -0.011em,
+  matching the original FigJam coding notes (Esther, 2026-12-17). Roboto Mono is SIL OFL 1.1,
+  bundled from Fontsource. Geist Mono, the previous default, stays selectable in DialKit.
 
 ## Colour
 
