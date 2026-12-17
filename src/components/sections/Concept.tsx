@@ -1,4 +1,5 @@
 import { ResearchDiagram } from "../../diagrams"
+import { PrototypeGallery } from "../PrototypeGallery"
 import { PersonalContributionLabel } from "../PersonalContributionLabel"
 import { useState } from "react"
 import { concept as c } from "../../content"
@@ -33,23 +34,15 @@ export function Concept() {
         </>
       </EditorialColumns>
 
-      <div className="block">
-        <LabelRow label="Original exploration screens · light and dark" who="I" as="h3" />
-        <div className="screen-row" role="list">
-          {c.screens.light.map((id) => (
-            <div role="listitem" key={id}>
-              <Figure id={id} className="device device--small" />
-            </div>
-          ))}
-        </div>
-        <div className="screen-row" role="list">
-          {c.screens.dark.map((id) => (
-            <div role="listitem" key={id}>
-              <Figure id={id} className="device device--small" />
-            </div>
-          ))}
-        </div>
-      </div>
+      <PrototypeGallery
+        className="block"
+        heading={<LabelRow label="Original exploration screens · light and dark" who="I" as="h3" />}
+        label="Original exploration screens"
+        rows={[
+          { label: "Light mode", screens: c.screens.light },
+          { label: "Dark mode", screens: c.screens.dark },
+        ]}
+      />
 
       <Grid className="block">
         <Col span={textCols}>

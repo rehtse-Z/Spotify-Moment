@@ -355,6 +355,20 @@ export function useResearchControls() {
   )
 }
 
+export function usePrototypeGalleryControls() {
+  return useDialKit(
+    "Prototype Gallery",
+    {
+      headingToGalleryGap: [36, 16, 64, 1],
+      galleryRowGap: [56, 24, 96, 1],
+      screenBorderColor: { type: "color", default: "#D8D8D8", allowGradient: false },
+      borderWidth: [1, 0, 3, 0.25],
+      cornerRadius: [0, 0, 16, 1],
+    },
+    { id: "prototype-gallery", persist, defaultCollapsed: true },
+  )
+}
+
 export function useDesignResponseControls() {
   return useDialKit(
     "Design Response",

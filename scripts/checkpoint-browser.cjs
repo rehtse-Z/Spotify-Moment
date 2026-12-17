@@ -80,6 +80,49 @@ async function go() {
         })
         assert.deepEqual(badAssets, [], 'Portfolio image loading')
       }
+      const gallery = page.locator('.prototype-gallery__scroll')
+      if (await gallery.count()) {
+        const geometry = await gallery.evaluate(el => {
+          const rows = [...el.querySelectorAll('.prototype-gallery__row')]
+          const edges = node => node.getBoundingClientRect()
+          return {
+            rows: rows.map(row => Array.from(row.querySelectorAll('.figure__frame'), frame => {
+              const image = frame.querySelector('img')
+              const size = edges(frame)
+              const img = edges(image)
+              const style = getComputedStyle(frame)
+              const caption = frame.closest('figure').querySelector('.figure-caption')
+              const divider = frame.closest('figure').querySelector('.figure-divider')
+              return [size.x, size.width, img.width / img.height, img.width, style.borderTopColor,
+                [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
+                edges(divider).width, edges(caption).x, edges(divider).top - size.bottom, edges(caption).top - edges(divider).bottom]
+            })),
+            headingGap: edges(el).top - edges(el.previousElementSibling).bottom,
+            rowGap: edges(rows[1]).top - edges(rows[0]).bottom,
+            scrollable: el.scrollWidth > el.clientWidth,
+          }
+        })
+        assert.deepEqual(geometry.rows.map(row => row.length), [5, 5])
+        assert.equal(geometry.headingGap, 36)
+        assert.equal(geometry.rowGap, 56)
+        assert.equal(geometry.scrollable, width <= 768)
+        for (const [i, frame] of geometry.rows.flat().entries()) {
+          const corresponding = geometry.rows[0][i % 5]
+          assert.ok(Math.abs(frame[0] - corresponding[0]) < 0.1, 'Light and dark screen columns align')
+          assert.ok(Math.abs(frame[1] - geometry.rows[0][0][1]) < 0.1)
+          assert.ok(Math.abs(frame[2] - 393 / 852) < 0.001)
+          assert.ok(Math.abs(frame[1] - frame[3] - 2) < 0.1, 'Single 1px outer border')
+          assert.equal(frame[4], 'rgb(216, 216, 216)')
+          assert.deepEqual(frame[5], ['1px', '1px', '1px', '1px'])
+          assert.ok(Math.abs(frame[1] - frame[6]) < 0.1 && Math.abs(frame[0] - frame[7]) < 0.1)
+          assert.ok(Math.abs(frame[8] - 12) < 0.1 && Math.abs(frame[9] - 8) < 0.1)
+        }
+        if (width === 390) {
+          await gallery.focus()
+          await page.keyboard.press('ArrowRight')
+          await page.waitForFunction(() => document.querySelector('.prototype-gallery__scroll').scrollLeft > 0)
+        }
+      }
       const captionWidths = await page.locator('#design-response .device').evaluateAll(figures =>
         figures.flatMap(figure => {
           const caption = figure.querySelector('.figure-caption')
