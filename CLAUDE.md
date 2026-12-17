@@ -47,6 +47,8 @@ Project settings live in `.agent-workflow.conf`. The shared global hooks read it
   work in `HANDOFF.md` (local, git-ignored). If usage is unknown, checkpoint at task completion.
 - When a build fails or a privacy check matches, nothing is committed. The work is kept in a local
   `refs/agent-checkpoints/wip-*` ref. Report the blocker and do not bypass the check.
-- Production is separate. It is off in `.agent-workflow.conf` and only Esther approves a release.
-  Never push `main`, because Vercel deploys `main` to production.
+- Production: every 10 minutes a local job promotes the newest `--reason task` checkpoint to
+  production, only after its Vercel Preview built successfully. Stop-hook and usage checkpoints
+  only make previews. Run `--reason task` only when the task is finished and Esther would accept
+  it going live. Never push `main`, because Vercel deploys `main` to production.
 - Esther's controls: `~/.agent-workflow/bin/agent-workflow status | on | off`.
