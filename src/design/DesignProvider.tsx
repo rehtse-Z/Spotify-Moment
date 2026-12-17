@@ -41,6 +41,7 @@ import {
   useTopLineControls,
   useResearchControls,
   useTypography,
+  useSpacingControls,
 } from "./controls"
 
 export interface Layout {
@@ -89,6 +90,7 @@ const px = (n: number) => `${n}px`
 export function DesignProvider({ children }: { children: ReactNode }) {
   const g = useGlobalLayout()
   const t = useTypography()
+  const sp = useSpacingControls()
   const a = useAppearance()
   const devices = useDeviceControls()
   const r = useResearchControls()
@@ -114,11 +116,10 @@ export function DesignProvider({ children }: { children: ReactNode }) {
     setVars({
       // Global layout
       "--content-max-width": px(g.contentMaxWidth),
-      // Two-column editorial text
-      "--ed-col-max": px(g.twoColumnTextMaxWidth),
-      "--ed-gutter": px(g.twoColumnGutter),
-      "--ed-left": `${g.twoColumnRatio}fr`,
-      "--ed-right": `${1 - g.twoColumnRatio}fr`,
+      // Editorial grid spans (reading block; two-column text 1–5 | 7–11)
+      "--reading-span": Math.round(g.readingSpan),
+      "--ed-span": Math.round(g.twoColumnSpan),
+      "--ed-start-2": Math.round(g.twoColumnSpan) + 2,
       "--page-margin": px(g.pageMargin),
       "--grid-columns": cols,
       "--grid-gutter": px(g.gridGutter),
@@ -132,14 +133,21 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--size-key": px(t.keyFindingSize),
       "--size-display": px(t.displaySize),
       "--size-section": px(t.sectionHeadingSize),
+      "--size-statement": px(t.statementSize),
+      "--size-heading": px(t.headingSize),
+      "--size-lead": px(t.leadSize),
       "--size-body": px(t.bodySize),
       "--size-caption": px(t.captionSize),
       "--weight-heading": t.headingWeight,
       "--weight-body": t.bodyWeight,
-      "--tracking": `${t.letterSpacing}em`,
       "--tracking-label": `${t.labelLetterSpacing}em`,
       "--line-height": t.lineHeight,
-      "--line-height-heading": t.headingLineHeight,
+      // Spacing by relationship
+      "--space-tight": px(sp.tight),
+      "--space-heading": px(sp.heading),
+      "--space-paragraph": px(sp.paragraph),
+      "--space-block": px(sp.block),
+      "--space-subsection": px(sp.subsection),
       // Appearance
       "--color-bg": a.background,
       "--color-text": a.text,
@@ -153,16 +161,7 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       // Device screens
       "--device-height": px(devices.deviceHeight),
       // Project overview (02)
-      "--ov-left": `${ov.columnRatio}fr`,
-      "--ov-right": `${1 - ov.columnRatio}fr`,
-      "--ov-col-gap": px(ov.columnGap),
-      "--ov-text-width": px(ov.textWidth),
-      "--ov-block-gap": px(ov.blockSpacing),
-      "--gallery-width": px(ov.galleryWidth),
       "--gallery-screen-height": px(ov.screenHeight),
-      "--gallery-gap": px(ov.screenGap),
-      "--gallery-space-above": px(ov.spaceAboveGallery),
-      "--gallery-space-below": px(ov.spaceBelowGallery),
       // Sticky notes: one token set for every note (components/StickyNote.tsx)
       "--editorial-quote-divider": editorialQuote.dividerColor,
       "--editorial-quote-thickness": px(editorialQuote.dividerThickness),
@@ -190,7 +189,6 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--sticky-note-padding": px(sn.padding),
       "--sticky-note-gap": px(sn.gap),
       // First screen (Quiet Editorial)
-      "--fs-title": px(fs.titleSize),
       "--fs-title-lh": fs.titleLeading,
       "--fs-title-ls": `${fs.titleTracking}em`,
       "--fs-sub": px(fs.subtitleSize),
@@ -204,16 +202,9 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--fs-hero-height": `${fs.heroHeight}svh`,
       "--fs-hero-align": ({ top: "flex-start", center: "center", bottom: "flex-end" } as Record<string, string>)[fs.verticalAlignment] ?? "center",
       // Section 06 Top Line Report: shared type for all three categories
-      "--tl-category-size": px(tl.categorySize),
       "--tl-category-weight": tl.categoryWeight,
-      "--tl-title-size": px(tl.findingTitleSize),
       "--tl-title-weight": tl.findingTitleWeight,
-      "--tl-heading-gap": px(tl.headingToContent),
-      "--tl-finding-gap": px(tl.findingGap),
-      "--tl-rec-size": px(tl.recommendationSize),
       "--tl-rec-weight": tl.recommendationWeight,
-      "--tl-gutter": px(tl.columnGutter),
-      "--tl-group-gap": px(tl.groupSpacing),
       // Esther contribution label (background shared with sticky notes)
       "--contribution-size": px(cl.fontSize),
       "--contribution-pad-y": px(cl.paddingY),
@@ -232,12 +223,6 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--rq-label-gap": px(rq.labelSpacing),
       "--rq-gap": px(rq.verticalGap),
       // Turning points (04)
-      "--tp-title-size": px(tp.titleSize),
-      "--tp-title-weight": tp.titleWeight,
-      "--tp-label-size": px(tp.labelSize),
-      "--tp-body-size": px(tp.bodySize),
-      "--tp-body-lh": tp.bodyLineHeight,
-      "--tp-body-ls": `${tp.bodyLetterSpacing}em`,
       "--tp-measure": px(tp.textMaxWidth),
       "--tp-col-gap": px(tp.columnGap),
       "--tp-changed-weight": tp.changedWeight,
@@ -256,7 +241,6 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       // Design response
       "--prototype-scale": d.prototypeScale,
       "--screen-gap": px(d.screenSpacing),
-      "--annotation-gap": px(d.annotationSpacing),
       "--marker-size": px(d.annotationMarkerSize),
       "--flow-screen-width": px(d.flowScreenWidth),
       // Motion (reduced-motion users always get 0 via CSS)

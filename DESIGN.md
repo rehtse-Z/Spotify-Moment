@@ -36,12 +36,56 @@ creative and design authority. ChatGPT reviews and coding agents implement.
 left-aligned. One per visual; each prototype screen in a gallery has its own.
 Component: `FigureDivider` in `src/components/primitives.tsx`. DialKit: "Figure Divider".
 
+## Editorial system (Esther, 2026-12-17, layout audit)
+
+One grid, one type scale, one spacing scale for all nine sections. Audit and rationale:
+`design-review/LAYOUT-AUDIT-PHASE-1.md` (local).
+
+**Grid.** 12 columns, 64px margins, 24px gutter, 1312px content at 1440. Every text
+measure is a span of it, never a pixel offset (`--grid-col`, `--measure`, `--ed-w`).
+
+| Primitive | Columns | Width at 1440 |
+| --- | --- | --- |
+| Reading block (body, lead) | 1–5 | 533px, ~72 characters |
+| Statement (key findings, key statements) | 1–7 | 755px |
+| Two-column text (`EditorialColumns`, Project Overview, recommendations) | 1–5 · 7–11 | 533 + 135 gutter |
+| Text + aside (quote, evidence, metadata) | text 1–7 (measure 533) · aside 8–12 | |
+| Three-column comparison (stages, participants, Top Line findings, Section 02 gallery) | 4 · 4 · 4 | 421 |
+| Full-width visual, board, diagram | 1–12 | 1312 |
+
+DialKit Global Layout: readingSpan, twoColumnSpan, twoColumnBreakpoint (stack below 900px).
+
+**Type roles.** Phonic stays the text face. One token per semantic level (DialKit Typography);
+line height and tracking belong to the role (`--lh-*`, `--ls-*` in global.css).
+
+| Role | Size / line height | Used by |
+| --- | --- | --- |
+| display | 48 / 1.05 | H1 only |
+| section | 36 / 1.15 | section titles 02–09 (Section 02 uses the same header) |
+| statement | 28 / 1.2 | key statements, Section 06 theme findings, turning point titles, touchpoints, Moments name, Top Line recommendations (Regular) |
+| finding | 22 / 1.3 | key findings, Top Line categories |
+| heading | 18 / 1.4, 500 | stages, codes, participants, finding titles |
+| lead | 18 / 1.55 | lead paragraphs |
+| body | 16 / 1.6 | all running text, Turning Points included |
+| caption | 12 / 1.45, gray | captions |
+| label | Geist Mono 11, uppercase | labels, section numbers, metadata |
+
+Content headings are Medium 500; no 700. Below 720px: display 34, section 28, statement 24,
+finding 20, so phones keep five levels. Section 01 keeps its approved subtitle and metadata block.
+
+**Spacing by relationship** (DialKit Spacing): tight 8 (label → heading, divider → caption),
+heading 16 (heading → text), paragraph 24 (paragraphs, list items, findings), block 48 (next
+block inside a subsection, section header → content), subsection 80 (a new subsection).
+Sections keep 96px padding and the divider.
+
+**Narrative weight.** Section 06 theme findings are statements (28); supporting evidence steps
+down through heading, body and caption. Hierarchy comes from scale and space only.
+
 ## Two-column editorial text (Esther, 2026-12-17)
 
-Side-by-side editorial text uses `EditorialColumns`: equal top-aligned columns,
-about 8–10 words a line at 1440 (440px measure, Phonic), 120px central gutter,
-stacked below 900px. DialKit: Global Layout → two-column text max width, gutter,
-ratio, breakpoint. Not used for galleries, diagrams, sticky notes or text beside a visual.
+Side-by-side editorial text uses `EditorialColumns`: equal top-aligned columns on the editorial
+grid, columns 1–5 | 7–11 (533px measure, ~72 characters, one-column central gutter at 1440),
+stacked below 900px. Not used for galleries, diagrams, sticky notes or text beside a visual.
 
 ## Section headings (Esther, 2026-12-17)
 
@@ -157,11 +201,11 @@ When two columns each hold subsection headings, the headings sit on shared grid 
 Section 06 only. No tabs: Confirmed, Challenged and Surprised sit side by side in one three-column grid. Their headings share a top track (subgrid).
 
 - One shared `ResearchFinding` component and one set of `--tl-*` tokens (DialKit "Top Line Report") for all three categories. No per-category overrides, and nothing resizes by content length or state.
-- Category headings: 24px Medium 500. Finding titles: 18px Medium 500; a finding with no separate title (Surprised) uses its statement as the title. Descriptions: global body size, Regular 400, secondary gray. Reference numbers (A1-A4): the mono metadata style (`indexed__id`).
-- Spacing: 16px heading to content, 24px between findings, 88px between the three groups.
+- Category headings: finding role (22px) Medium 500. Finding titles: 18px Medium 500; a finding with no separate title (Surprised) uses its statement as the title. Descriptions: global body size, Regular 400, secondary gray. Reference numbers (A1-A4): the mono metadata style (`indexed__id`).
+- Spacing: heading 16 to content, paragraph 24 between findings, subsection 80 between groups; columns on the 24px grid gutter (merged into the editorial system, 2026-12-17).
 - Open questions are not shown (Esther, 2026-12-17): findings lead straight into the recommendations at the same 88px group spacing. The questions stay in the content file and the original research documentation.
 - Research evidence (Esther, 2026-12-17): each recommendation ends in a gray reference link (caption size, secondary color, thin underline) on a shared third row, pointing to the finding it draws on: D01 Theme 01, D02 and D03 A2 Ownership, D04 A3 Identity. The Challenged board's two team cards sit under A2 and A3, one card each, with their own caption; they are no longer shown below the recommendations. Styles live in `src/styles/topline.css`.
-- Design recommendations: a 2 x 2 grid with shared rows. D01-D04 are small gray mono labels; titles are 26px Regular, the largest type in the subsection.
+- Design recommendations: a 2 x 2 grid with shared rows. D01-D04 are small gray mono labels; titles use the statement role (28px) Regular, the largest type in the subsection, on the two-column grid (1–5 | 7–11).
 - Hierarchy comes from type, scale and space only: no cards, fills, shadows or extra rules. Columns stack below 900px (findings) and 640px (questions, recommendations).
 
 ## Branching diagrams: orthogonal routing (Esther, 2026-12-17)

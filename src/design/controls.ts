@@ -50,10 +50,11 @@ export function useGlobalLayout() {
       sectionSpacing: [0, 0, 240, 1],
       verticalPadding: [96, 24, 240, 1],
       showGridOverlay: false,
-      // Two-column editorial text (Esther, 2026-12-17): ~8–10 words per line at 1440.
-      twoColumnTextMaxWidth: [440, 320, 640, 5],
-      twoColumnGutter: [120, 24, 240, 1],
-      twoColumnRatio: [0.5, 0.3, 0.7, 0.05],
+      // Editorial grid (Esther, 2026-12-17, layout audit): every text measure is a
+      // span of the 12-column grid. Reading block: columns 1–5 (533px at 1440, ~72
+      // characters). Two-column text: columns 1–5 | 7–11, a one-column central gutter.
+      readingSpan: [5, 4, 7, 1],
+      twoColumnSpan: [5, 3, 6, 1],
       twoColumnBreakpoint: [900, 600, 1200, 10],
     },
     { id: "global-layout", persist },
@@ -68,20 +69,39 @@ export function useTypography() {
       headingFont: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: TEXT_FONT },
       bodyFont: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: TEXT_FONT },
       labelFont: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: GEIST_MONO },
-      displaySize: [48, 32, 120, 1], // 64
-      sectionHeadingSize: [28, 18, 72, 1], // 32
-      bodySize: [16, 13, 24, 0.5], // 17
+      // Semantic type roles (Esther, 2026-12-17, layout audit). One size per role;
+      // line height and tracking follow the role in global.css ("Type roles").
+      displaySize: [48, 32, 120, 1], // H1 only
+      sectionHeadingSize: [36, 18, 72, 1], // section titles 02–09
+      statementSize: [28, 20, 48, 1], // key statements, turning points, touchpoints, Moments, recommendations
+      keyFindingSize: [22, 18, 56, 1], // primary findings, decision titles, Top Line categories
+      headingSize: [18, 15, 24, 0.5], // content headings: stages, codes, participants, finding titles
+      leadSize: [18, 15, 24, 0.5], // lead paragraphs
+      bodySize: [16, 13, 24, 0.5],
       captionSize: [12, 9, 16, 0.5],
       labelSize: [11, 9, 16, 0.5],
-      keyFindingSize: [22, 18, 56, 1], // 28
       headingWeight: [500, 300, 800, 10],
       bodyWeight: [400, 300, 600, 100],
-      letterSpacing: [-0.015, -0.08, 0.1, 0.005], // -0.02
-      labelLetterSpacing: [0.04, 0, 0.2, 0.01], // 0.06
-      lineHeight: [1.6, 1.1, 2, 0.05], // 1.5
-      headingLineHeight: [1.18, 0.9, 1.5, 0.01], // 1.1
+      labelLetterSpacing: [0.04, 0, 0.2, 0.01],
+      lineHeight: [1.6, 1.1, 2, 0.05],
     },
     { id: "typography", persist, defaultCollapsed: true },
+  )
+}
+
+/** Spacing by relationship (Esther, 2026-12-17, layout audit). Every vertical gap in
+ *  the case study is one of these; section padding stays in Global Layout. */
+export function useSpacingControls() {
+  return useDialKit(
+    "Spacing",
+    {
+      tight: [8, 2, 16, 1], // label → heading, divider → caption
+      heading: [16, 8, 32, 1], // heading → its text
+      paragraph: [24, 12, 40, 1], // between paragraphs, list items, findings in a group
+      block: [48, 24, 96, 1], // next block inside a subsection
+      subsection: [80, 48, 160, 1], // a new subsection
+    },
+    { id: "spacing", persist, defaultCollapsed: true },
   )
 }
 
@@ -118,15 +138,8 @@ export function useOverviewControls() {
   return useDialKit(
     "Project Overview",
     {
-      columnRatio: [0.5, 0.35, 0.65, 0.01],
-      columnGap: [72, 24, 160, 1],
-      textWidth: [520, 360, 720, 10],
-      blockSpacing: [56, 16, 120, 1],
-      galleryWidth: [980, 720, 1312, 10],
+      // Columns, measure and spacing come from the shared grid and Spacing panel.
       screenHeight: [560, 360, 760, 1],
-      screenGap: [56, 16, 140, 1],
-      spaceAboveGallery: [112, 32, 240, 1],
-      spaceBelowGallery: [48, 0, 200, 1],
     },
     { id: "project-overview", persist, defaultCollapsed: true },
   )
@@ -148,12 +161,7 @@ export function useTurningPointControls() {
   return useDialKit(
     "Turning Points",
     {
-      titleSize: [30, 22, 44, 1],
-      titleWeight: [500, 400, 700, 100],
-      labelSize: [11, 9, 14, 0.5],
-      bodySize: [15.5, 14, 18, 0.5],
-      bodyLineHeight: [1.45, 1.25, 1.8, 0.05],
-      bodyLetterSpacing: [0, -0.02, 0.03, 0.005],
+      // Title, label and body type come from the shared Typography roles.
       textMaxWidth: [410, 280, 540, 10],
       columnGap: [36, 24, 64, 1],
       changedWeight: [500, 400, 700, 100],
@@ -171,9 +179,9 @@ export function useFirstScreenControls() {
   return useDialKit(
     "First Screen",
     {
-      titleSize: [40, 28, 64, 1],
-      titleLeading: [1.12, 0.95, 1.4, 0.01],
-      titleTracking: [-0.025, -0.06, 0.02, 0.005],
+      // Title size is Typography → displaySize (the H1 is the one display role).
+      titleLeading: [1.05, 0.95, 1.4, 0.01],
+      titleTracking: [-0.03, -0.06, 0.02, 0.005],
       subtitleSize: [20, 15, 28, 0.5],
       measure: [520, 420, 720, 10],
       metaSize: [13, 11, 16, 0.5],
@@ -241,16 +249,11 @@ export function useTopLineControls() {
   return useDialKit(
     "Top Line Report",
     {
-      categorySize: [24, 18, 32, 0.5],
+      // Sizes, gutter and spacing come from the shared roles (categories: keyFinding,
+      // finding titles: heading, recommendations: statement). Weights stay here.
       categoryWeight: [500, 400, 600, 100],
-      findingTitleSize: [18, 14, 24, 0.5],
       findingTitleWeight: [500, 400, 600, 100],
-      headingToContent: [16, 4, 40, 1],
-      findingGap: [24, 8, 48, 1],
-      recommendationSize: [26, 20, 32, 0.5],
       recommendationWeight: [400, 300, 600, 100],
-      columnGutter: [48, 24, 120, 1],
-      groupSpacing: [88, 48, 128, 1],
     },
     { id: "top-line-report", persist, defaultCollapsed: true },
   )
@@ -338,7 +341,6 @@ export function useDesignResponseControls() {
       prototypeScale: [1, 0.5, 1, 0.01],
       screenSpacing: [24, 0, 120, 1],
       annotationWidth: [5, 3, 7, 1],
-      annotationSpacing: [16, 0, 64, 1],
       annotationMarkerSize: [24, 14, 48, 1],
       flowScreenWidth: [168, 100, 320, 1],
     },

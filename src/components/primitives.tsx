@@ -156,20 +156,17 @@ export function Figure({
 
 /**
  * EditorialColumns · the one layout for side-by-side editorial TEXT (Esther, 2026-12-17).
- * Two equal, top-aligned columns, each capped to a reading measure (~8–10 words a
- * line at 1440), with a wide central gutter. Controlled from Global Layout in
- * DialKit (text max width, gutter, ratio, breakpoint); stacks below the breakpoint.
+ * Two equal, top-aligned columns on the editorial grid: columns 1–5 | 7–11 at the
+ * default span (533px measure, ~72 characters, one-column central gutter at 1440).
+ * Global Layout in DialKit: twoColumnSpan, twoColumnBreakpoint; stacks below it.
  * Not for galleries, diagrams, sticky-note grids or text beside a visual: use Grid/Col.
  */
 export function EditorialColumns({
   children,
   className = "",
-  ratio,
 }: {
   children: [ReactNode, ReactNode]
   className?: string
-  /** Left column's share for this instance only (e.g. 0.6 for 60:40); default from DialKit. */
-  ratio?: number
 }) {
   const { twoColumnBreakpoint } = useLayout()
   const query = `(max-width: ${twoColumnBreakpoint - 0.02}px)`
@@ -184,7 +181,6 @@ export function EditorialColumns({
   return (
     <div
       className={`editorial-cols ${stacked ? "is-stacked" : ""} ${className}`}
-      style={ratio ? ({ "--ed-left": `${ratio}fr`, "--ed-right": `${1 - ratio}fr` } as CSSProperties) : undefined}
     >
       <div className="editorial-cols__col">{children[0]}</div>
       <div className="editorial-cols__col">{children[1]}</div>

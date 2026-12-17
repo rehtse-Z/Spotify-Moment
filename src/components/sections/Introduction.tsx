@@ -57,9 +57,13 @@ export function FirstScreen() {
           the four overview blocks first, then the prototype screens as a gallery. */}
       <section className="section section--overview overview-v" id={o.section.id} aria-labelledby="overview-title">
         <div className="container">
-          <h2 id="overview-title" className="overview-v__head fs__eyebrow">
-            <span className="section__number">{o.section.number}</span> {o.section.title}
-          </h2>
+          {/* The same section header as 03–09 (Esther, 2026-12-17, layout audit). */}
+          <header className="section__head">
+            <h2 id="overview-title" className="section__title">
+              <span className="section__number">{o.section.number}</span>
+              <span>{o.section.title}</span>
+            </h2>
+          </header>
           <ContributionLegend />
           <dl className="overview-v__grid">
             {o.facts.map((f) => (

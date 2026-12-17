@@ -32,7 +32,7 @@ export function Context() {
         <ResearchDiagram id={c.framework.diagram} fallback={() => null} />
       </div>
 
-      <EditorialColumns className="block context-personal" ratio={0.5}>
+      <EditorialColumns className="block context-personal">
         <div>
           <LabelRow label={c.secondaryQuestion.label} who={c.secondaryQuestion.who} />
           <Text value={c.secondaryQuestion.text} className="key-finding" />
@@ -41,7 +41,7 @@ export function Context() {
         {null}
       </EditorialColumns>
 
-      <EditorialColumns className="context-team" ratio={0.5}>
+      <EditorialColumns className="context-team">
         <div>
           <LabelRow label={c.assumptions.label} who={c.assumptions.who} as="h3" />
           <p>{c.assumptions.intro}</p>
