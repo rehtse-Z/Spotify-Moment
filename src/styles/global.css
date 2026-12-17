@@ -1909,7 +1909,23 @@ ul.plain li::before {
   align-items: start;
 }
 .fs__text { grid-column: 1 / span 7; max-width: var(--fs-measure); }
-.fs__index { grid-column: 9 / -1; padding-top: calc(var(--fs-meta) * 1.45 + 20px); }
+/* Metadata block (Esther, 2026-12-17): a fixed-width block, pulled left of the right
+   margin by --fs-meta-offset. Meta and stats share one two-column grid, so Course,
+   Duration, Role and the left stats share one axis, Term, Team and the right stats
+   the other. Desktop only; below 1025px the block stacks as before. */
+.fs__index {
+  grid-column: 8 / -1;
+  justify-self: end;
+  width: min(var(--fs-meta-width), 100% - var(--fs-meta-offset));
+  margin-right: var(--fs-meta-offset);
+  padding-top: calc(var(--fs-meta) * 1.45 + 20px);
+}
+.fs__index .fs__meta, .fs__index .fs__stats { column-gap: var(--fs-meta-gutter); }
+/* Narrow desktops: keep clear space beside the introduction before moving the block. */
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .fs__index { grid-column: 9 / -1; width: 100%; margin-right: 0; }
+  .fs__index .fs__meta, .fs__index .fs__stats { column-gap: min(var(--fs-meta-gutter), 40px); }
+}
 .fs__eyebrow {
   display: flex;
   gap: 12px;
@@ -1968,7 +1984,8 @@ ul.plain li::before {
 .overview-v__head.fs__eyebrow { margin-bottom: 12px; }
 @media (max-width: 1024px) {
   .fs__text { grid-column: 1 / -1; }
-  .fs__index { grid-column: 1 / -1; max-width: var(--fs-measure); padding-top: var(--fs-gap); }
+  .fs__index { grid-column: 1 / -1; justify-self: stretch; width: auto; margin-right: 0; max-width: var(--fs-measure); padding-top: var(--fs-gap); }
+  .fs__index .fs__meta, .fs__index .fs__stats { column-gap: 24px; }
 }
 @media (max-width: 720px) {
   .fs__title { font-size: min(var(--fs-title), 9vw); }

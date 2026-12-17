@@ -196,6 +196,9 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--fs-meta": px(fs.metaSize),
       "--fs-top": px(fs.topSpace),
       "--fs-gap": px(fs.blockGap),
+      "--fs-meta-offset": px(fs.metadataOffset),
+      "--fs-meta-width": px(fs.metadataWidth),
+      "--fs-meta-gutter": px(fs.metadataGutter),
       "--fs-hero-height": `${fs.heroHeight}svh`,
       "--fs-hero-align": ({ top: "flex-start", center: "center", bottom: "flex-end" } as Record<string, string>)[fs.verticalAlignment] ?? "center",
       // Esther contribution label (background shared with sticky notes)

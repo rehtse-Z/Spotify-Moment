@@ -182,6 +182,11 @@ export function useFirstScreenControls() {
       // Full-viewport hero (Esther, 2026-12-17): % of the small viewport height, minus the header.
       heroHeight: [100, 50, 100, 1],
       verticalAlignment: { type: "select", options: ["top", "center", "bottom"], default: "center" },
+      // Metadata + statistics block, desktop only (Esther, 2026-12-17): pulled left of the
+      // right margin, wider, with a wider gutter, so neither column is compressed.
+      metadataOffset: [56, 0, 160, 1],
+      metadataWidth: [470, 320, 640, 1],
+      metadataGutter: [72, 24, 120, 1],
     },
     { id: "first-screen", persist, defaultCollapsed: true },
   )

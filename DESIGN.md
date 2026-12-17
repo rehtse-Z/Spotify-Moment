@@ -137,3 +137,7 @@ requires it or a column would be narrower than its longest word or label (FlowDi
   text, not in a side column.
 - Original research artifacts are never redrawn by this rule.
 
+
+## Section 01 metadata block (Esther, 2026-12-17)
+
+On desktops 1280px and wider, the metadata and statistics block is 470px wide, sits 56px left of the right margin and uses a 72px column gutter (DialKit "First Screen": metadataOffset, metadataWidth, metadataGutter). Course, Duration, Role, 14 participants and 8 categories share the left axis. Term, Team, 6 interviews and 3 core themes share the right axis. Role spans both columns. Between 1025 and 1279px the block keeps its grid column so the space beside the introduction stays clear. Below 1025px it stacks as before. Section 01 only.
