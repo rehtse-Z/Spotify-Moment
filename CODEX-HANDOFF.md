@@ -55,7 +55,7 @@ Node is installed at `~/.local/node/bin` on Esther's Mac (add it to PATH).
   `<html>` by `src/design/DesignProvider.tsx`. Styles: `src/styles/global.css`.
 - Text: Phonic Trial (dev only, from locally installed fonts via
   `src/styles/fonts-local-dev.css`); production falls back to Geist. Labels and
-  metadata: Geist Mono. Sticky notes: Roboto Mono Medium 500, 12px, -0.011em (FigJam original).
+  metadata: Geist Mono. Sticky notes: Roboto Mono 12px, -0.011em (FigJam original); body and code numbers 400, titles and labels 500, original emphasis 600.
 - 12-column grid, 1440 max width, 64px margins. Section headings #111111.
 - See `DESIGN.md` for rules, figure divider, two-column text and colour.
 

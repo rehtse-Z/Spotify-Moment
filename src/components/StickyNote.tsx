@@ -9,6 +9,12 @@
  * Attribution (note.who) stays in board-notes.ts but is not drawn on the note
  * (Esther, 2026-12-17: no labels on sticky notes).
  *
+ * Type (Esther, 2026-12-17): Roboto Mono throughout. Body and code numbers
+ * Regular 400; code titles, card headings and subsection labels ("Design
+ * decision:", "in:", "out:") Medium 500; the original board's **emphasis**
+ * spans Semibold 600. Never a whole note or paragraph in bold. Weights are
+ * the --sticky-note-weight-* tokens (DialKit "Sticky Notes").
+ *
  * Notes share DialKit tokens. The default width follows the page grid.
  * Only the paired coding definitions use the full-column layout.
  *
@@ -29,16 +35,14 @@ function Body({ note }: { note: BoardNote }) {
           {note.body.map((p, i) => (
             <p key={i}><ResearchText text={p} /></p>
           ))}
-          <p className="sticky-note__gap">Design decision:</p>
+          <p className="sticky-note__gap sticky-note__label">Design decision:</p>
           <p><ResearchText text={note.decision} /></p>
         </>
       )
     case "card":
       return (
         <>
-          <p>
-            <strong>{note.title}</strong>
-          </p>
+          <p className="sticky-note__title">{note.title}</p>
           {note.body.map((p, i) => (
             <p key={i} className="sticky-note__gap">
               <ResearchText text={p} />
@@ -49,9 +53,7 @@ function Body({ note }: { note: BoardNote }) {
     case "assumption":
       return (
         <>
-          <p>
-            <strong>{note.heading}</strong>
-          </p>
+          <p className="sticky-note__title">{note.heading}</p>
           <p className="sticky-note__gap">{note.body}</p>
         </>
       )
@@ -60,16 +62,16 @@ function Body({ note }: { note: BoardNote }) {
       return (
         <>
           <Struck>
-            <p>{note.code}</p>
-            <p>{note.name}</p>
+            <p className="sticky-note__number">{note.code}</p>
+            <p className="sticky-note__title">{note.name}</p>
             {note.definition?.map((d, i) => (
               <p key={i} className={i > 0 ? "sticky-note__gap" : undefined}>
                 {d}
               </p>
             ))}
-            <p className="sticky-note__gap">in:</p>
+            <p className="sticky-note__gap sticky-note__label">in:</p>
             <p className="sticky-note__bullet">{note.in}</p>
-            <p className="sticky-note__gap">out:</p>
+            <p className="sticky-note__gap sticky-note__label">out:</p>
             <p className="sticky-note__bullet">{note.out}</p>
           </Struck>
           {note.struck && <p className="sticky-note__gap sticky-note__aside">Struck through on the original board</p>}

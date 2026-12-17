@@ -26,6 +26,9 @@ interface NativeDiagram {
   render: () => ReactNode
   /** The original diagram's footnote, shown in the caption. */
   note?: string
+  /** A sequence of several stages: placed full width beneath its text, not in
+      a side column, so it can run left to right on desktop (DESIGN.md). */
+  wide?: boolean
 }
 
 export const turningPointRows = [
@@ -42,7 +45,6 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
     note: "Starting belief → evidence → changed understanding. Not quantitative data or original artifact.",
     render: () => (
       <FlowDiagram
-        centerArrowColumn
         exportName="02-turning-points"
         title="Four research turning points"
         desc="Four turning points, each from a starting belief to a changed understanding: Identity to Intention; Personal intuition to Diverse listening intentions; Curation to Low-commitment listening; Listening data to Lived memories."
@@ -124,7 +126,6 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
     render: () => (
       <FlowDiagram
         exportName="07-translation-gap"
-        centerLabeledLink
         title="The translation gap"
         desc="Subjective intention (human experience): emotion, texture, atmosphere, memory, intuition. Interpretable signals (system inputs): genre, keywords, references, listening history, preferences. Between them, the translation gap."
         rows={[
@@ -219,6 +220,7 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
   },
 
   dPlaylistVsMoment: {
+    wide: true,
     note: "Conceptual comparison of design emphasis. Not a comprehensive audit of existing Spotify capabilities.",
     render: () => (
       <FlowDiagram
@@ -260,6 +262,7 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
   },
 
   dEmergentIntention: {
+    wide: true,
     note: "Future inquiry. Conceptual exploration model · not measured behavior.",
     render: () => (
       <FlowDiagram
@@ -306,3 +309,6 @@ export function ResearchDiagram({ id, fallback }: { id: AssetId; fallback: () =>
     </DiagramFigure>
   )
 }
+
+/** Whether a diagram needs the full content width (see NativeDiagram.wide). */
+export const isWideDiagram = (id?: AssetId) => !!(id && NATIVE_DIAGRAMS[id]?.wide)

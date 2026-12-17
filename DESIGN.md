@@ -54,9 +54,23 @@ Secondary descriptions and captions stay gray.
   dev builds only). Production falls back to Geist until a Phonic webfont
   licence is confirmed. Never bundle, convert or commit the trial files.
 - Labels, metadata, section numbers, contribution labels: Geist Mono.
-- Reconstructed sticky notes (all of them): Roboto Mono Medium 500, 12px, line height 1.5, -0.011em,
-  matching the original FigJam coding notes (Esther, 2026-12-17). Roboto Mono is SIL OFL 1.1,
-  bundled from Fontsource. Geist Mono, the previous default, stays selectable in DialKit.
+- Reconstructed sticky notes and coding notes (all of them): Roboto Mono, 12px, line height 1.5,
+  -0.011em, 20px padding, #F3EAED, matching the original FigJam coding notes. Roboto Mono is
+  SIL OFL 1.1, bundled from Fontsource (400, 500, 600, 700). Geist Mono stays selectable in DialKit.
+
+### Sticky note weights (Esther, 2026-12-17)
+
+| Role | Weight |
+| --- | --- |
+| Body text (default) | Regular 400 |
+| Code numbers ("22", "03") | Regular 400 |
+| Code titles, card headings, subsection labels ("Design decision:", "in:", "out:") | Medium 500 |
+| Selected keywords: the original board's emphasis (`**…**` in board-notes.ts) | Semibold 600 |
+
+Never bold a whole paragraph or a whole note. Weights come from the shared StickyNote
+component and the `--sticky-note-weight-body / -number / -title / -keyword` tokens (DialKit
+"Sticky Notes": bodyWeight, codeNumberWeight, titleWeight, keywordWeight). Notes set
+`font-synthesis: none`, so only real Roboto Mono faces render, never faux bold.
 
 ## Colour
 
@@ -80,3 +94,46 @@ The default height transition is 220ms. Keep the provenance caption and divider.
 Quiet Editorial · Current Build remains the sole baseline. Keep the five anchor links and omit the duplicate flow diagram. Preserve the full-column Code 22 / Code 03 pair. Only Theme 01–03 use HorizontalResearchBoard with shared StickyNote typography, measured widths, equal heights per row, 24px gaps and native keyboard, touch and mouse scrolling. Keep theme labels beside keywords without arrows. Omit the standalone novelty question while retaining report questions and original notes.
 
 Keep all six board controls in DialKit. Browser adjustments persist per origin. Pending before a new production release, confirm any browser-only overrides against committed defaults and verify both hosted builds. Never merge the development branch automatically.
+
+## Diagram connectors (Esther, 2026-12-17)
+
+One rule for every arrow in every reconstructed diagram: it sits at the centre of the
+whitespace between the two text blocks it joins.
+
+    centreX = (sourceBlockRight + targetBlockLeft) / 2      (vertical: bottom and top)
+
+Both ends sit symmetrically around that centre. No fixed offsets, no percentages of the SVG
+width, no positions relative to the target alone. Block edges are measured from the rendered
+SVG text (`getBBox`) after every layout and when fonts finish loading, so the rule holds when
+text wraps, the font or size changes, columns resize, DialKit values move or the viewport
+changes.
+
+- Code: `DiagramConnector` (one relationship centred in a gap) and `ConnectorLayer` (measures
+  the blocks named by `data-block` and draws every connector), in components/diagram/Diagram.tsx.
+  Variants: horizontal or vertical, solid or dashed, bidirectional (two parallel lines),
+  optional labels, length or "fill".
+- Parallel mappings (several rows of two stages, e.g. Research → design): one shared axis,
+  centred between the column boundaries (the widest source and the nearest target).
+- Process arrows sit level with the first line of the node headings. A labelled relationship
+  between two blocks (Translation gap, Intention / Suggestion) centres label and line as one
+  group on the middle of both blocks.
+- Fans (Listening Session): each line is centred between its own pair of blocks.
+- DialKit "Diagrams": arrowLength 44, strokeWidth 1, arrowheadSize 6, labelSpacing 7,
+  nodeGutter 14 (least space between an arrow end and text), verticalAlignment heading.
+  Short, thin, centred, restrained.
+- Turning Points (HTML accordion) follows the same rule: one arrow track between the two text
+  columns, arrow centred in it.
+
+## Horizontal-first diagrams (Esther, 2026-12-17)
+
+Sequential diagrams read left to right on desktop. They stack vertically only when the content
+requires it or a column would be narrower than its longest word or label (FlowDiagram
+`MIN_COLUMN` 96px plus measured words), which in practice means phones and some tablets.
+
+- Every row of a diagram shares one column grid, so corresponding stages line up across rows
+  (Playlist generation vs Moments, Predefined vs Emergent intention).
+- Row names are small mono labels above their rows; labelled rows get 64px between them.
+- A sequence of several stages (`wide` in diagrams/index.tsx) is placed full width beneath its
+  text, not in a side column.
+- Original research artifacts are never redrawn by this rule.
+

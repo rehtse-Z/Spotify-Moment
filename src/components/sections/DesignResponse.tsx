@@ -1,4 +1,4 @@
-import { ResearchDiagram } from "../../diagrams"
+import { isWideDiagram, ResearchDiagram } from "../../diagrams"
 import { PersonalContributionLabel } from "../PersonalContributionLabel"
 import { useState } from "react"
 import { designResponse as c } from "../../content"
@@ -132,14 +132,25 @@ export function DesignResponse() {
         <MoodyReconstruction />
       </div>
 
-      <Grid className="block">
-        <Col span={textCols}>
-          <CopyBlock block={c.beyond} leadClass="key-finding" />
-        </Col>
-        <Col span={rest}>
+      {isWideDiagram(c.beyondDiagram) ? (
+        <div className="block">
+          <Grid>
+            <Col span={textCols}>
+              <CopyBlock block={c.beyond} leadClass="key-finding" />
+            </Col>
+          </Grid>
           <ResearchDiagram id={c.beyondDiagram} fallback={() => <Figure id={c.beyondDiagram} className="diagram" zoom />} />
-        </Col>
-      </Grid>
+        </div>
+      ) : (
+        <Grid className="block">
+          <Col span={textCols}>
+            <CopyBlock block={c.beyond} leadClass="key-finding" />
+          </Col>
+          <Col span={rest}>
+            <ResearchDiagram id={c.beyondDiagram} fallback={() => <Figure id={c.beyondDiagram} className="diagram" zoom />} />
+          </Col>
+        </Grid>
+      )}
 
       <EditorialColumns className="block">
         <CopyBlock block={c.status} />

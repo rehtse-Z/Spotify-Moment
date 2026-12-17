@@ -5,8 +5,8 @@
  * file is opened in Figma:
  *   <DiagramSvg>   the responsive <svg>, title/desc for screen readers, export
  *   <DNode>        a node: eyebrow label, title, wrapped body text
- *   <DArrow>       a directional relationship: straight line + open arrowhead
- *   <DReciprocal>  a reciprocal relationship: two parallel lines, opposite directions
+ *   <DiagramConnector> / <ConnectorLayer>  every arrow, centred in the
+ *                  whitespace between the two blocks it joins (see Connectors)
  *
  * Geometry comes from the "Diagrams" DialKit panel; type and colour come from
  * the site's tokens (CSS variables), so diagrams follow the typography system.
@@ -144,10 +144,11 @@ export function layoutNode(spec: NodeSpec, x: number, y: number, p: DiagramParam
   }
 }
 
-export function DNode({ n, p }: { n: NodeLayout; p: DiagramParams }) {
+/** A node; `id` names it as a block for <ConnectorLayer>. */
+export function DNode({ n, p, id }: { n: NodeLayout; p: DiagramParams; id?: string }) {
   const { spec, x } = n
   return (
-    <g className="d-node">
+    <g className="d-node" data-block={id}>
       {spec.eyebrow && (
         <text className="d-eyebrow" x={x} y={n.lineYs.eyebrow} style={{ fontSize: p.labelSize }}>
           {spec.eyebrow}
@@ -173,7 +174,20 @@ export function DNode({ n, p }: { n: NodeLayout; p: DiagramParams }) {
   )
 }
 
-/* ── Arrows ────────────────────────────────────────────────────── */
+/* ── Connectors ────────────────────────────────────────────────── */
+/*
+ * The universal rule (DESIGN.md, "Diagram connectors"): every arrow sits at
+ * the centre of the whitespace between the two text blocks it joins,
+ *   centre = (sourceBlockEdge + targetBlockEdge) / 2,
+ * with its two ends symmetric around that centre. Block edges are measured
+ * from the rendered SVG text (getBBox), so the rule holds when text wraps,
+ * fonts or sizes change, columns resize or DialKit values move. No connector
+ * is placed by a fixed offset, a percentage of the SVG, or the target alone.
+ *
+ *   <DArrow>            low level: a straight line and open arrowhead between two points
+ *   <DiagramConnector>  one relationship, centred in a given gap
+ *   <ConnectorLayer>    measures the blocks named by `data-block` and draws every connector
+ */
 
 type Pt = { x: number; y: number }
 
@@ -187,26 +201,11 @@ function head(tip: Pt, from: Pt, size: number) {
 }
 
 /**
- * A directional relationship from `a` to `b`: a straight line with an open
- * arrowhead (Esther, 2026-12-17: straight lines only, no arcs).
- * `labelSide` puts an optional label above or below the line's midpoint.
+ * A straight line from `a` to `b` with an open arrowhead at `b`
+ * (Esther, 2026-12-17: straight lines only, no arcs). Placement is the
+ * caller's; diagrams use <DiagramConnector>, which centres it.
  */
-export function DArrow({
-  a,
-  b,
-  p,
-  label,
-  labelSide = "above",
-  dashed = false,
-}: {
-  a: Pt
-  b: Pt
-  p: DiagramParams
-  label?: string
-  labelSide?: "above" | "below" | "right"
-  dashed?: boolean
-}) {
-  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+export function DArrow({ a, b, p, dashed = false }: { a: Pt; b: Pt; p: DiagramParams; dashed?: boolean }) {
   return (
     <g className="d-arrow">
       <path
@@ -215,66 +214,222 @@ export function DArrow({
         style={{ strokeWidth: p.strokeWidth, strokeDasharray: dashed ? "3 4" : undefined }}
       />
       <path className="d-head" d={head(b, a, p.arrowheadSize)} style={{ strokeWidth: p.strokeWidth }} />
-      {label && labelSide === "right" && (
-        <text className="d-arrow-label" x={mid.x + 12} y={mid.y + p.labelSize * 0.4} style={{ fontSize: p.labelSize + 1 }}>
-          {label}
-        </text>
-      )}
-      {label && labelSide !== "right" && (
-        <text
-          className="d-arrow-label"
-          x={mid.x}
-          y={labelSide === "above" ? mid.y - p.labelSize * 0.75 : mid.y + p.labelSize * 1.65}
-          textAnchor="middle"
-          style={{ fontSize: p.labelSize + 1 }}
-        >
-          {label}
-        </text>
+    </g>
+  )
+}
+
+export type ConnectorOrientation = "horizontal" | "vertical"
+
+export interface ConnectorStyle {
+  orientation?: ConnectorOrientation
+  variant?: "solid" | "dashed"
+  /** Reciprocal: two parallel lines in opposite directions, neither primary. */
+  bidirectional?: boolean
+  /** Relationship label, above the line (right of a vertical one). */
+  label?: string
+  /** Label of the returning line of a bidirectional connector. */
+  labelBack?: string
+  /** Main-axis length. Default: the DialKit arrow length. "fill": the whole gap less the gutters. */
+  length?: number | "fill"
+}
+
+/**
+ * One relationship, centred in the whitespace `gap` = [source edge, target
+ * edge] along its main axis. `at` is its cross-axis position: one number, or
+ * [start, end] for a fan line. With `centerGroup`, label and line(s) are
+ * centred as one group on `at`.
+ */
+export function DiagramConnector({
+  gap,
+  at,
+  p,
+  orientation = "horizontal",
+  variant = "solid",
+  bidirectional = false,
+  label,
+  labelBack,
+  length,
+  centerGroup = false,
+}: ConnectorStyle & { gap: [number, number]; at: number | [number, number]; p: DiagramParams; centerGroup?: boolean }) {
+  const dir = gap[1] >= gap[0] ? 1 : -1
+  const span = Math.abs(gap[1] - gap[0])
+  const center = (gap[0] + gap[1]) / 2
+  const room = span - 2 * p.nodeGutter
+  const want = length === "fill" ? room : Math.min(length ?? p.arrowLength, room)
+  const len = Math.max(want, Math.min(12, span))
+  const m0 = center - (dir * len) / 2
+  const m1 = center + (dir * len) / 2
+  const [c0, c1] = typeof at === "number" ? [at, at] : at
+  const fs = p.labelSize + 1
+  const off = bidirectional ? Math.max(3, p.arrowheadSize * 0.7) : 0
+  const vertical = orientation === "vertical"
+
+  // Cross-axis extent of the group, for centring label + line together.
+  let shift = 0
+  if (centerGroup && !vertical) {
+    const top = label ? -off - p.labelSpacing - fs : -off - p.arrowheadSize * 0.5
+    const bottom = labelBack ? off + p.labelSpacing + fs : off + p.arrowheadSize * 0.5
+    shift = -(top + bottom) / 2
+  }
+  const pt = (m: number, c: number): Pt => (vertical ? { x: c, y: m } : { x: m, y: c })
+  const lines = bidirectional
+    ? [
+        { a: pt(m0, c0 - off + shift), b: pt(m1, c1 - off + shift) },
+        { a: pt(m1, c1 + off + shift), b: pt(m0, c0 + off + shift) },
+      ]
+    : [{ a: pt(m0, c0 + shift), b: pt(m1, c1 + shift) }]
+  const mid = (c0 + c1) / 2 + shift
+
+  return (
+    <g className="d-connector" data-orientation={orientation}>
+      {lines.map((l, i) => (
+        <DArrow key={i} a={l.a} b={l.b} p={p} dashed={variant === "dashed"} />
+      ))}
+      {vertical ? (
+        <>
+          {label && (
+            <text className="d-arrow-label" x={mid + off + p.arrowheadSize + p.labelSpacing} y={center + fs * (labelBack ? -0.35 : 0.35)} style={{ fontSize: fs }}>
+              {label}
+            </text>
+          )}
+          {labelBack && (
+            <text className="d-arrow-label" x={mid + off + p.arrowheadSize + p.labelSpacing} y={center + fs * 1.05} style={{ fontSize: fs }}>
+              {labelBack}
+            </text>
+          )}
+        </>
+      ) : (
+        <>
+          {label && (
+            <text className="d-arrow-label" x={center} y={mid - off - p.labelSpacing - fs * 0.22} textAnchor="middle" style={{ fontSize: fs }}>
+              {label}
+            </text>
+          )}
+          {labelBack && (
+            <text className="d-arrow-label" x={center} y={mid + off + p.labelSpacing + fs * 0.78} textAnchor="middle" style={{ fontSize: fs }}>
+              {labelBack}
+            </text>
+          )}
+        </>
       )}
     </g>
   )
 }
 
+export interface LinkSpec extends ConnectorStyle {
+  /** `data-block` ids of the source block(s) and target block(s). */
+  from: string | string[]
+  to: string | string[]
+  /** Links with the same axis share one centre line: a parallel mapping's
+      columns, measured from the widest source and the nearest target. */
+  axis?: string
+  /** Cross-axis position: level with the headings (first title line), or the
+      middle of both blocks with label and line centred as one group. */
+  cross?: "heading" | "middle"
+  /** One line from every source to every target (fan-in / fan-out). */
+  fan?: boolean
+}
+
+type Box = { x: number; y: number; width: number; height: number }
+type Measured = { gap: [number, number]; at: number | [number, number] }[]
+
 /**
- * A reciprocal relationship between two labelled ends: two parallel straight
- * lines, one in each direction, so neither reads as primary.
+ * Measures the rendered blocks and draws every connector. Must be a sibling
+ * of the blocks inside the same <svg>, in the same coordinate space. It
+ * re-measures after every render and when web fonts finish loading.
  */
-export function DReciprocal({
-  left,
-  right,
-  y,
-  x1,
-  x2,
-  forward,
-  back,
-  p,
-  t,
-}: {
-  left: string
-  right: string
-  y: number
-  x1: number
-  x2: number
-  forward: string
-  back: string
-  p: DiagramParams
-  t: Tokens
-}) {
-  const end = p.labelSize + 4
-  const gap = 10
-  const font = `500 ${end}px ${t.fontBody}`
-  const a = { x: x1 + measure(left, font) + gap, y }
-  const b = { x: x2 - measure(right, font) - gap, y }
+export function ConnectorLayer({ links, p }: { links: LinkSpec[]; p: DiagramParams }) {
+  const ref = useRef<SVGGElement>(null)
+  const [geo, setGeo] = useState<Measured[]>([])
+  const [, setFontTick] = useState(0)
+
+  useEffect(() => {
+    const bump = () => setFontTick((t) => t + 1)
+    document.fonts?.addEventListener("loadingdone", bump)
+    return () => document.fonts?.removeEventListener("loadingdone", bump)
+  }, [])
+
+  useLayoutEffect(() => {
+    const svg = ref.current?.ownerSVGElement
+    if (!svg) return
+    const el = (id: string) => svg.querySelector<SVGGraphicsElement>(`[data-block="${CSS.escape(id)}"]`)
+    const box = (id: string): Box | null => el(id)?.getBBox() ?? null
+    // Centre of the heading's first line (a wrapped title keeps its arrow on line one).
+    const headingY = (id: string) => {
+      const e = el(id)
+      const title = e?.querySelector<SVGTextElement>(".d-title")
+      if (title && title.getNumberOfChars() > 0) {
+        const c = title.getExtentOfChar(0)
+        return c.y + c.height / 2
+      }
+      const b = e?.getBBox()
+      return b ? b.y + b.height / 2 : 0
+    }
+    const ids = (v: string | string[]) => (Array.isArray(v) ? v : [v])
+
+    const raw = links.map((l) => {
+      const F = ids(l.from).map(box).filter(Boolean) as Box[]
+      const T = ids(l.to).map(box).filter(Boolean) as Box[]
+      if (!F.length || !T.length) return null
+      const vertical = l.orientation === "vertical"
+      const g0 = vertical ? Math.max(...F.map((b) => b.y + b.height)) : Math.max(...F.map((b) => b.x + b.width))
+      const g1 = vertical ? Math.min(...T.map((b) => b.y)) : Math.min(...T.map((b) => b.x))
+      return { l, F, T, g0, g1 }
+    })
+    // Parallel mappings: one shared axis between the column boundaries.
+    const axes = new Map<string, [number, number]>()
+    raw.forEach((r) => {
+      if (!r?.l.axis) return
+      const [a, b] = axes.get(r.l.axis) ?? [-Infinity, Infinity]
+      axes.set(r.l.axis, [Math.max(a, r.g0), Math.min(b, r.g1)])
+    })
+
+    const next: Measured[] = raw.map((r) => {
+      if (!r) return []
+      const { l, F, T } = r
+      const [g0, g1] = l.axis ? axes.get(l.axis)! : [r.g0, r.g1]
+      const gap: [number, number] = [g0, g1]
+      if (l.orientation === "vertical") {
+        const x = Math.min(...F.map((b) => b.x), ...T.map((b) => b.x)) + p.arrowheadSize + p.strokeWidth
+        return [{ gap, at: x }]
+      }
+      if (l.cross === "middle") {
+        const top = Math.min(...F.map((b) => b.y), ...T.map((b) => b.y))
+        const bottom = Math.max(...F.map((b) => b.y + b.height), ...T.map((b) => b.y + b.height))
+        return [{ gap, at: (top + bottom) / 2 }]
+      }
+      const fy = ids(l.from).map(headingY)
+      const ty = ids(l.to).map(headingY)
+      // Fan: each line is centred in the whitespace between its own pair of blocks.
+      if (l.fan)
+        return F.flatMap((fb, i) =>
+          T.map((tb, j) => ({ gap: [fb.x + fb.width, tb.x] as [number, number], at: [fy[i], ty[j]] as [number, number] })),
+        )
+      return [{ gap, at: (fy[0] + ty[0]) / 2 }]
+    })
+    const round = (m: Measured[]) => JSON.stringify(m, (_, v) => (typeof v === "number" ? Math.round(v * 100) / 100 : v))
+    setGeo((prev) => (round(prev) === round(next) ? prev : next))
+  })
+
   return (
-    <g className="d-reciprocal">
-      <text className="d-end" x={x1} y={y + end * 0.32} style={{ fontSize: end }}>
-        {left}
-      </text>
-      <text className="d-end" x={x2} y={y + end * 0.32} textAnchor="end" style={{ fontSize: end }}>
-        {right}
-      </text>
-      <DArrow a={{ x: a.x, y: a.y - 4 }} b={{ x: b.x, y: b.y - 4 }} p={p} label={forward} labelSide="above" />
-      <DArrow a={{ x: b.x, y: b.y + 4 }} b={{ x: a.x, y: a.y + 4 }} p={p} label={back} labelSide="below" />
+    <g ref={ref} className="d-connectors">
+      {links.map((l, i) =>
+        (geo[i] ?? []).map((g, j) => (
+          <DiagramConnector
+            key={`${i}-${j}`}
+            gap={g.gap}
+            at={g.at}
+            p={p}
+            orientation={l.orientation}
+            variant={l.variant}
+            bidirectional={l.bidirectional}
+            label={l.label}
+            labelBack={l.labelBack}
+            length={l.fan && l.orientation !== "vertical" ? "fill" : l.length}
+            centerGroup={l.cross === "middle"}
+          />
+        )),
+      )}
     </g>
   )
 }

@@ -13,7 +13,9 @@ import "@fontsource-variable/geist"
 import "@fontsource/geist-mono/400.css"
 import "@fontsource/geist-mono/500.css"
 // Sticky notes: Roboto Mono, the FigJam coding-note face (OFL 1.1).
+import "@fontsource/roboto-mono/400.css"
 import "@fontsource/roboto-mono/500.css"
+import "@fontsource/roboto-mono/600.css"
 import "@fontsource/roboto-mono/700.css"
 // Phonic Trial, local evaluation only: dev builds read the fonts installed on
 // this Mac via local(). Production never loads this file (Geist fallback).
@@ -177,7 +179,10 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--sticky-note-bg": sn.background,
       "--sticky-note-font": sn.fontFamily,
       "--sticky-note-size": px(sn.fontSize),
-      "--sticky-note-weight": sn.fontWeight,
+      "--sticky-note-weight-body": sn.bodyWeight,
+      "--sticky-note-weight-number": sn.codeNumberWeight,
+      "--sticky-note-weight-title": sn.titleWeight,
+      "--sticky-note-weight-keyword": sn.keywordWeight,
       "--sticky-note-line-height": sn.lineHeight,
       "--sticky-note-tracking": `${sn.letterSpacing}em`,
       "--sticky-note-padding": px(sn.padding),

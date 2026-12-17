@@ -8,13 +8,17 @@
  *   "dashed"      directional but optional
  *   "reciprocal"  two parallel lines in opposite directions
  *
- * Wide containers lay stages out left to right; narrow containers stack every
- * stage vertically at a readable width, so text never shrinks below its size.
- * Titles, sources and attribution live in the figure caption, not in the SVG.
+ * Horizontal first (DESIGN.md): stages run left to right, and every row uses
+ * one shared column grid, so corresponding stages line up across rows. The
+ * diagram stacks vertically only when a column would be narrower than its
+ * longest word. Row labels sit above their row as small mono labels.
+ * Connectors are drawn by <ConnectorLayer>, centred in the measured
+ * whitespace between blocks. Titles, sources and attribution live in the
+ * figure caption, not in the SVG.
  */
-import { useLayoutEffect, useRef, useState, type ReactElement } from "react"
+import type { ReactElement } from "react"
 import { useLayout } from "../../design/DesignProvider"
-import { DArrow, DiagramSvg, DNode, layoutNode, measure, useContainerWidth, useTokens, type DiagramParams, type NodeLayout, type NodeSpec } from "./Diagram"
+import { ConnectorLayer, DiagramSvg, DNode, layoutNode, measure, useContainerWidth, useTokens, type LinkSpec, type NodeLayout, type NodeSpec } from "./Diagram"
 
 export type Link = "arrow" | "dashed" | "reciprocal"
 
@@ -25,94 +29,23 @@ export interface Stage {
   label?: string
   /** For "reciprocal": the label of the line going back. */
   labelBack?: string
-  /** Relative width of this stage in a row (default 1). */
+  /** Relative width of this stage's column (default 1). */
   grow?: number
 }
 
 export interface Row {
-  /** Short mono label in a left gutter, e.g. "01". */
+  /** Small mono label above the row, e.g. "Moments". */
   label?: string
   stages: Stage[]
 }
 
 const STAGE_GAP = 14 // between nodes stacked in one stage
 const ROW_GAP = 40
-
-/** Two title columns share one arrow axis, measured in SVG user units. */
-function ArrowColumn({ p }: { p: DiagramParams }) {
-  const ref = useRef<SVGGElement>(null)
-  const [axis, setAxis] = useState<{ x: number; centers: number[] }>()
-  useLayoutEffect(() => {
-    const svg = ref.current?.ownerSVGElement
-    if (!svg) return
-    const titles = Array.from(svg.querySelectorAll<SVGTextElement>(".d-node .d-title"), el => el.getBBox())
-    const left = titles.filter((_, i) => i % 2 === 0)
-    const right = titles.filter((_, i) => i % 2 === 1)
-    const start = Math.max(...left.map(box => box.x + box.width))
-    const end = Math.min(...right.map(box => box.x))
-    const centers = left.map((a, i) => {
-      const b = right[i]
-      return (Math.min(a.y, b.y) + Math.max(a.y + a.height, b.y + b.height)) / 2
-    })
-    setAxis({ x: (start + end) / 2, centers })
-  }, [p])
-
-  return (
-    <g ref={ref} className="d-arrow-column">
-      {axis?.centers.map((y, i) => (
-        <DArrow key={i} a={{ x: axis.x - p.arrowLength / 2, y }} b={{ x: axis.x + p.arrowLength / 2, y }} p={p} />
-      ))}
-    </g>
-  )
-}
-
-/** Center the labeled connector between the rendered bounds of two text blocks. */
-function CenteredLabeledLink({ left, right, label, length, p }: {
-  left: NodeLayout
-  right: NodeLayout
-  label: string
-  length: number
-  p: DiagramParams
-}) {
-  const leftRef = useRef<SVGGElement>(null)
-  const rightRef = useRef<SVGGElement>(null)
-  const linkRef = useRef<SVGGElement>(null)
-  const [offset, setOffset] = useState({ x: 0, y: 0 })
-
-  useLayoutEffect(() => {
-    const align = () => {
-      if (!leftRef.current || !rightRef.current || !linkRef.current) return
-      const a = leftRef.current.getBBox()
-      const b = rightRef.current.getBBox()
-      const link = linkRef.current.getBBox()
-      setOffset({
-        x: (a.x + a.width + b.x) / 2 - (link.x + link.width / 2),
-        y: (Math.min(a.y, b.y) + Math.max(a.y + a.height, b.y + b.height)) / 2 - (link.y + link.height / 2),
-      })
-    }
-
-    align()
-    const frame = requestAnimationFrame(align)
-    // SVG text can trigger a font download after the diagram first mounts.
-    document.fonts.addEventListener("loadingdone", align)
-    return () => {
-      cancelAnimationFrame(frame)
-      document.fonts.removeEventListener("loadingdone", align)
-    }
-  }, [left, right, label, length, p])
-
-  return (
-    <>
-      <g ref={leftRef}><DNode n={left} p={p} /></g>
-      <g ref={rightRef}><DNode n={right} p={p} /></g>
-      <g transform={`translate(${offset.x} ${offset.y})`}>
-        <g ref={linkRef}>
-          <DArrow a={{ x: -length / 2, y: 0 }} b={{ x: length / 2, y: 0 }} p={p} label={label} dashed />
-        </g>
-      </g>
-    </>
-  )
-}
+/** Between rows that carry labels: two processes read as two, not one. */
+const LABELED_ROW_GAP = 64
+const LABEL_GAP = 14 // row label to its row
+/** Narrowest column a stage may have before the diagram stacks. */
+const MIN_COLUMN = 96
 
 export function FlowDiagram({
   rows,
@@ -120,38 +53,48 @@ export function FlowDiagram({
   desc,
   exportName,
   maxNodeWidth = 340,
-  centerArrowColumn = false,
-  centerLabeledLink = false,
 }: {
   rows: Row[]
   title: string
   desc: string
   exportName: string
   maxNodeWidth?: number
-  centerArrowColumn?: boolean
-  centerLabeledLink?: boolean
 }) {
   const { diagram: dial } = useLayout()
   const t = useTokens()
   const [ref, containerWidth] = useContainerWidth<HTMLDivElement>()
-
-  const hasLabels = rows.some((r) => r.label)
-  const maxStages = Math.max(...rows.map((r) => r.stages.length))
-  const available = Math.min(dial.diagramWidth, containerWidth || dial.diagramWidth)
-  // Reserve the actual label widths before deciding whether the row fits.
-  const labelWidth = (text = "") => t
-    ? measure(text.toUpperCase(), `${dial.labelSize}px ${t.fontLabel}`, 0.06, dial.labelSize)
-    : 0
-  const gutter = hasLabels ? Math.max(...rows.map(row => labelWidth(row.label))) + 16 : 0
-  const stages = rows.flatMap(row => row.stages)
-  const spacing = Math.max(dial.nodeSpacing, ...stages.flatMap(stage =>
-    [stage.label, stage.labelBack].map(label => label && t
-      ? measure(label, `${dial.labelSize + 1}px ${t.fontBody}`) + 24
-      : 0)))
-  const unit = (available - gutter - (maxStages - 1) * spacing) / maxStages
-  const minWidth = Math.max(150, ...stages.flatMap(stage => stage.nodes.map(n => labelWidth(n.eyebrow))))
-  const stacked = containerWidth > 0 && unit < minWidth
   const p = { ...dial, nodeMinHeight: 0 }
+
+  const available = Math.min(dial.diagramWidth, containerWidth || dial.diagramWidth)
+  const stages = rows.flatMap((row) => row.stages)
+  const labelWidth = (text: string) => (t ? measure(text, `${dial.labelSize + 1}px ${t.fontBody}`) : 0)
+  // Column spacing holds the arrow (or its label) plus a gutter on each side.
+  const spacing = Math.max(
+    dial.nodeSpacing,
+    dial.arrowLength + 2 * dial.nodeGutter,
+    ...stages.flatMap((s) => [s.label, s.labelBack].map((l) => (l ? labelWidth(l) + 2 * dial.nodeGutter : 0))),
+  )
+  // One column grid for every row, taken from the row with the most stages.
+  const gridRow = rows.reduce((a, b) => (b.stages.length > a.stages.length ? b : a))
+  const grows = gridRow.stages.map((s) => s.grow ?? 1)
+  const totalGrow = grows.reduce((a, b) => a + b, 0)
+  const inner = available - (grows.length - 1) * spacing
+  const columns = grows.map((g) => Math.min((inner * g) / totalGrow, maxNodeWidth * g))
+  // Stack only when a column cannot hold its longest word or label.
+  const minColumn = t
+    ? Math.max(
+        MIN_COLUMN,
+        ...stages.flatMap((s) =>
+          s.nodes.flatMap((n) => [
+            ...n.title.split(/\s+/).map((w) => measure(w, `500 ${dial.titleSize}px ${t.fontHeading}`)),
+            n.eyebrow ? measure(n.eyebrow.toUpperCase(), `${dial.labelSize}px ${t.fontLabel}`, 0.06, dial.labelSize) : 0,
+          ]),
+        ),
+      )
+    : MIN_COLUMN
+  const stacked = containerWidth > 0 && Math.min(...columns.map((c, i) => c / grows[i])) < minColumn
+  // Parallel mapping: several rows of exactly two stages share one arrow axis.
+  const mapping = rows.length > 1 && rows.every((r) => r.stages.length === 2)
 
   let body = null
   let width = available
@@ -159,140 +102,95 @@ export function FlowDiagram({
 
   if (t) {
     const els: ReactElement[] = []
+    const links: LinkSpec[] = []
+    const id = (ri: number, si: number, ni: number) => `${exportName}-${ri}-${si}-${ni}`
+    const ids = (ri: number, si: number, stage: Stage) => stage.nodes.map((_, ni) => id(ri, si, ni))
+    const linkFor = (ri: number, si: number, stage: Stage, prev: Stage, vertical: boolean): LinkSpec => {
+      const fan = !vertical && (prev.nodes.length > 1 || stage.nodes.length > 1)
+      const labeled = !!(stage.label || stage.labelBack)
+      return {
+        from: ids(ri, si - 1, prev),
+        to: ids(ri, si, stage),
+        orientation: vertical ? "vertical" : "horizontal",
+        variant: stage.link === "dashed" ? "dashed" : "solid",
+        bidirectional: stage.link === "reciprocal",
+        label: stage.label,
+        labelBack: stage.labelBack,
+        fan,
+        axis: mapping && !vertical ? "mapping" : undefined,
+        // A labelled relationship between two blocks centres on both blocks
+        // as one group; process arrows follow the DialKit alignment.
+        cross: labeled || dial.verticalAlignment === "middle" ? "middle" : "heading",
+      }
+    }
+    const rowLabel = (ri: number, label: string, y: number) => (
+      <text key={`rl${ri}`} className="d-eyebrow" x={0} y={y + p.labelSize} style={{ fontSize: p.labelSize }}>
+        {label}
+      </text>
+    )
     let y = 0
+
     if (stacked) {
       const w = Math.min(available, 420)
-      const x0 = hasLabels ? 0 : 0
       width = w
+      const between = p.arrowLength + 2 * p.nodeGutter
       rows.forEach((row, ri) => {
         if (row.label) {
-          els.push(
-            <text key={`rl${ri}`} className="d-eyebrow" x={x0} y={y + p.labelSize} style={{ fontSize: p.labelSize }}>
-              {row.label}
-            </text>,
-          )
-          y += p.labelSize + 10
+          els.push(rowLabel(ri, row.label, y))
+          y += p.labelSize + LABEL_GAP
         }
-        let prevBottom: number | null = null
         row.stages.forEach((stage, si) => {
-          if (si > 0 && prevBottom !== null) {
-            const len = p.arrowLength
-            const ax = x0 + 6
-            const a = { x: ax, y: prevBottom + 8 }
-            const b = { x: ax, y: prevBottom + 8 + len }
-            if (stage.link === "reciprocal") {
-              els.push(<DArrow key={`s${ri}-${si}a`} a={{ x: ax - 4, y: a.y }} b={{ x: ax - 4, y: b.y }} p={p} label={stage.label} labelSide="right" />)
-              els.push(<DArrow key={`s${ri}-${si}b`} a={{ x: ax + 4, y: b.y }} b={{ x: ax + 4, y: a.y }} p={p} />)
-              if (stage.labelBack)
-                els.push(
-                  <text key={`s${ri}-${si}c`} className="d-arrow-label" x={ax + 16} y={a.y + len / 2 + p.labelSize * 1.8} style={{ fontSize: p.labelSize + 1 }}>
-                    {stage.labelBack}
-                  </text>,
-                )
-            } else {
-              els.push(<DArrow key={`s${ri}-${si}`} a={a} b={b} p={p} label={stage.label} labelSide="right" dashed={stage.link === "dashed"} />)
-            }
-            y = b.y + 8
+          if (si > 0) {
+            links.push(linkFor(ri, si, stage, row.stages[si - 1], true))
+            y += between
           }
           stage.nodes.forEach((spec, ni) => {
-            const n = layoutNode(spec, x0, y, p, t, w)
-            els.push(<DNode key={`n${ri}-${si}-${ni}`} n={n} p={p} />)
+            const n = layoutNode(spec, 0, y, p, t, w)
+            els.push(<DNode key={id(ri, si, ni)} id={id(ri, si, ni)} n={n} p={p} />)
             y = n.y + n.height + (ni < stage.nodes.length - 1 ? STAGE_GAP : 0)
           })
-          prevBottom = y
         })
-        y += ROW_GAP
+        y += row.label ? LABELED_ROW_GAP : ROW_GAP
       })
-      height = y - ROW_GAP
+      height = y - (rows.at(-1)!.label ? LABELED_ROW_GAP : ROW_GAP)
     } else {
+      const xs = columns.map((_, i) => columns.slice(0, i).reduce((a, c) => a + c + spacing, 0))
       rows.forEach((row, ri) => {
-        const grows = row.stages.map((s) => s.grow ?? 1)
-        const totalGrow = grows.reduce((a, b) => a + b, 0)
-        const inner = available - gutter - (row.stages.length - 1) * spacing
-        const widths = grows.map((g) => Math.min((inner * g) / totalGrow, maxNodeWidth * g))
+        if (row.label) {
+          els.push(rowLabel(ri, row.label, y))
+          y += p.labelSize + LABEL_GAP
+        }
         // Lay out each stage's nodes at y = 0 to learn its height.
-        let x = gutter
-        const stages = row.stages.map((stage, si) => {
-          const w = widths[si]
+        const laid = row.stages.map((stage, si) => {
           let sy = 0
           const nodes: NodeLayout[] = stage.nodes.map((spec) => {
-            const n = layoutNode(spec, x, sy, p, t, w)
+            const n = layoutNode(spec, xs[si], sy, p, t, columns[si])
             sy = n.y + n.height + STAGE_GAP
             return n
           })
-          const h = sy - STAGE_GAP
-          const out = { stage, nodes, x, w, h }
-          x += w + spacing
-          return out
+          return { nodes, h: sy - STAGE_GAP }
         })
-        const rowH = Math.max(...stages.map((s) => s.h))
+        const rowH = Math.max(...laid.map((s) => s.h))
         // Top-align stages; centre them only when the row fans in or out.
         const fans = row.stages.some((st) => st.nodes.length > 1)
-        const placed = stages.map((s) => {
+        laid.forEach((s, si) => {
           const dy = y + (fans ? (rowH - s.h) / 2 : 0)
-          return { ...s, nodes: s.nodes.map((n) => layoutNode(n.spec, n.x, n.y + dy, p, t, s.w)) }
+          s.nodes.forEach((n, ni) => {
+            const placed = layoutNode(n.spec, n.x, n.y + dy, p, t, columns[si])
+            els.push(<DNode key={id(ri, si, ni)} id={id(ri, si, ni)} n={placed} p={p} />)
+          })
+          if (si > 0) links.push(linkFor(ri, si, row.stages[si], row.stages[si - 1], false))
         })
-        if (row.label) {
-          const first = placed[0].nodes[0]
-          els.push(
-            <text key={`rl${ri}`} className="d-eyebrow" x={0} y={first.anchorY + p.labelSize * 0.35} style={{ fontSize: p.labelSize }}>
-              {row.label}
-            </text>,
-          )
-        }
-        const [left, right] = placed
-        if (centerLabeledLink && placed.length === 2 && left.nodes.length === 1 &&
-            right.nodes.length === 1 && right.stage.link === "dashed" && right.stage.label) {
-          els.push(
-            <CenteredLabeledLink
-              key={`link${ri}`}
-              left={left.nodes[0]}
-              right={right.nodes[0]}
-              label={right.stage.label}
-              length={Math.min(p.arrowLength, spacing - 20)}
-              p={p}
-            />,
-          )
-          y += rowH + ROW_GAP
-          return
-        }
-        placed.forEach((s, si) => {
-          s.nodes.forEach((n, ni) => els.push(<DNode key={`n${ri}-${si}-${ni}`} n={n} p={p} />))
-          if (si === 0 || centerArrowColumn) return
-          const prev = placed[si - 1]
-          const x1 = prev.x + prev.w + 10
-          const x2 = s.x - 10
-          const len = Math.min(p.arrowLength, x2 - x1)
-          const link = s.stage.link ?? "arrow"
-          const sources = prev.nodes.map((n) => n.anchorY)
-          const targets = s.nodes.map((n) => n.anchorY)
-          if (link === "reciprocal") {
-            const yMid = (sources[0] + targets[0]) / 2
-            const a = { x: x1 + 6, y: yMid - 4 }
-            const b = { x: x2 - 6, y: yMid - 4 }
-            els.push(<DArrow key={`a${ri}-${si}f`} a={a} b={b} p={p} label={s.stage.label} labelSide="above" />)
-            els.push(<DArrow key={`a${ri}-${si}b`} a={{ x: x2 - 6, y: yMid + 4 }} b={{ x: x1 + 6, y: yMid + 4 }} p={p} label={s.stage.labelBack} labelSide="below" />)
-            return
-          }
-          const dashed = link === "dashed"
-          if (sources.length === 1 && targets.length === 1) {
-            const xm = (x1 + x2) / 2
-            const yy = targets[0]
-            els.push(<DArrow key={`a${ri}-${si}`} a={{ x: xm - len / 2, y: yy }} b={{ x: xm + len / 2, y: yy }} p={p} label={s.stage.label} dashed={dashed} />)
-          } else {
-            // Fan-in / fan-out: a straight line from every source to every target.
-            sources.forEach((sy, i) =>
-              targets.forEach((ty, j) =>
-                els.push(<DArrow key={`a${ri}-${si}-${i}-${j}`} a={{ x: x1, y: sy }} b={{ x: x2, y: ty }} p={p} dashed={dashed} />),
-              ),
-            )
-          }
-        })
-        y += rowH + ROW_GAP
+        y += rowH + (row.label ? LABELED_ROW_GAP : ROW_GAP)
       })
-      height = y - ROW_GAP
+      height = y - (rows.at(-1)!.label ? LABELED_ROW_GAP : ROW_GAP)
     }
-    body = <>{els}{centerArrowColumn && !stacked && <ArrowColumn p={p} />}</>
+    body = (
+      <>
+        {els}
+        <ConnectorLayer links={links} p={p} />
+      </>
+    )
   }
 
   return (

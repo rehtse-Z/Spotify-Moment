@@ -211,11 +211,16 @@ export function useStickyNoteControls() {
     {
       widthColumns: [3, 2, 6, 1],
       background: { type: "color", default: "#F3EAED", allowGradient: false },
-      // Every note: Roboto Mono Medium, the face of the original FigJam coding notes
+      // Every note: Roboto Mono, the face of the original FigJam coding notes
       // (16px / 150% / -1.1% on 416px notes; 12px keeps that ratio at ~310px). Esther, 2026-12-17.
       fontFamily: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: ROBOTO_MONO },
       fontSize: [12, 10, 16, 0.5],
-      fontWeight: [500, 300, 700, 100],
+      // Weights (Esther, 2026-12-17): body and code numbers Regular, code titles and
+      // subsection labels Medium, the original board's emphasised keywords Semibold.
+      bodyWeight: [400, 300, 700, 100],
+      codeNumberWeight: [400, 300, 700, 100],
+      titleWeight: [500, 300, 700, 100],
+      keywordWeight: [600, 300, 700, 100],
       lineHeight: [1.5, 1.3, 1.8, 0.05],
       letterSpacing: [-0.011, -0.03, 0.04, 0.001],
       padding: [20, 12, 32, 1],
@@ -261,9 +266,17 @@ export function useDiagramControls() {
       nodeMinHeight: [150, 90, 260, 1],
       nodeSpacing: [72, 32, 160, 1],
       internalPadding: [14, 0, 32, 1],
+      // Connectors (every diagram, DiagramConnector). Each arrow sits at the
+      // centre of the whitespace between the two text blocks it joins.
       arrowLength: [44, 16, 120, 1],
       arrowheadSize: [6, 3, 12, 0.5],
       strokeWidth: [1, 0.5, 2.5, 0.25],
+      /** Least clear space between an arrow's end and a text block. */
+      nodeGutter: [14, 4, 40, 1],
+      /** Space between a connector's line and its relationship label. */
+      labelSpacing: [7, 2, 24, 0.5],
+      /** Process arrows: level with the node headings, or the middle of the blocks. */
+      verticalAlignment: { type: "select", options: ["heading", "middle"], default: "heading" },
       labelSize: [11, 9, 14, 0.5],
       titleSize: [19, 14, 28, 0.5],
       bodySize: [14, 12, 18, 0.5],

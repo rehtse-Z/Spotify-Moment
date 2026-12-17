@@ -60,7 +60,7 @@ standing design decisions.
   they serve a clear informational purpose."
 - Text face: Phonic Trial locally in dev only (via `local()`), Geist in production until
   a Phonic webfont licence is confirmed. Labels, metadata, numbers: Geist Mono.
-  Sticky notes: Roboto Mono Medium (FigJam original), all notes.
+  Sticky notes: Roboto Mono (FigJam original), all notes. Body and code numbers 400, titles and labels 500, original emphasis 600 (DESIGN.md).
 - Figure divider 0.5px #C8C8C8, 12px above / 8px below, visual width.
 - Two-column editorial text via `EditorialColumns`; section headings #111111.
 

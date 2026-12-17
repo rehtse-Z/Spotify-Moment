@@ -1,4 +1,4 @@
-import { ResearchDiagram } from "../../diagrams"
+import { isWideDiagram, ResearchDiagram } from "../../diagrams"
 import { reflection as c } from "../../content"
 import { useLayout } from "../../design/DesignProvider"
 import { Col, CopyBlock, EditorialColumns, Figure, Grid, LabelRow, Section } from "../primitives"
@@ -15,14 +15,25 @@ export function Reflection() {
         </Col>
       </Grid>
 
-      {c.frameworks.map((f) => (
-        <Grid key={f.label} className="block">
-          <Col span={textCols}>
-            <CopyBlock block={f} leadClass="key-finding" />
-          </Col>
-          <Col span={rest}>{f.diagram && <ResearchDiagram id={f.diagram} fallback={() => <Figure id={f.diagram!} className="diagram" zoom />} />}</Col>
-        </Grid>
-      ))}
+      {c.frameworks.map((f) =>
+        isWideDiagram(f.diagram) ? (
+          <div key={f.label} className="block">
+            <Grid>
+              <Col span={textCols}>
+                <CopyBlock block={f} leadClass="key-finding" />
+              </Col>
+            </Grid>
+            <ResearchDiagram id={f.diagram!} fallback={() => <Figure id={f.diagram!} className="diagram" zoom />} />
+          </div>
+        ) : (
+          <Grid key={f.label} className="block">
+            <Col span={textCols}>
+              <CopyBlock block={f} leadClass="key-finding" />
+            </Col>
+            <Col span={rest}>{f.diagram && <ResearchDiagram id={f.diagram} fallback={() => <Figure id={f.diagram!} className="diagram" zoom />} />}</Col>
+          </Grid>
+        ),
+      )}
 
       <EditorialColumns className="block">
         <div>
