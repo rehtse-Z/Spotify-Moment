@@ -931,54 +931,106 @@ ul.plain li::before {
   margin-block: 1.2em;
 }
 
-.topline {
-  margin-top: 1.6em;
+/* ── 06 · Top line report (Esther, 2026-12-17) ────────────────────
+   Findings in three columns, open questions as a quiet two-column aside,
+   recommendations in a spacious 2 × 2 grid. One set of --tl-* type tokens for
+   every category (DialKit "Top Line Report"): no per-category sizes, nothing
+   sized by content or state. Hierarchy by type, scale and space only: no
+   cards, fills, shadows or extra rules. */
+.topline { margin-top: 1.6em; }
+.tl-group + .tl-group { margin-top: var(--tl-group-gap); }
+.tl-group > .label-row, .tl-group > .label { margin-bottom: calc(var(--tl-heading-gap) * 2); }
+
+/* Findings: shared rows (heading track, content track) through subgrid. */
+.tl-findings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--tl-gutter);
+  align-items: start;
 }
-.tabs {
-  display: flex;
-  gap: 0;
-  border-bottom: var(--divider-thickness) solid var(--color-divider);
+.tl-category { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--tl-heading-gap); min-width: 0; }
+.tl-category__name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--tl-category-size);
+  font-weight: var(--tl-category-weight);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
-.tabs [role="tab"] {
-  font: inherit;
+.tl-category__items { display: grid; row-gap: var(--tl-finding-gap); margin: 0; align-content: start; }
+.tl-finding { display: grid; row-gap: 6px; }
+.tl-finding__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--tl-title-size);
+  font-weight: var(--tl-title-weight);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+.tl-finding__ref { display: block; margin: 0 0 4px; }
+.tl-finding__text {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+.tl-note { margin-top: calc(var(--tl-heading-gap) * 2); }
+
+/* Open questions: lighter than findings and recommendations. */
+.tl-open .label { color: var(--color-text-secondary); }
+.tl-open__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* The findings' three-column grid, first two tracks: the questions share the
+     Confirmed and Challenged axes. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--tl-gutter);
+  row-gap: 8px;
+  font-size: var(--size-body);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* Recommendations: 2 × 2, id then title, shared rows. */
+.tl-recs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--tl-gutter);
+  row-gap: calc(var(--tl-finding-gap) * 2);
+}
+.tl-rec { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 10px; min-width: 0; }
+.tl-rec__id {
   font-family: var(--font-label);
   font-size: var(--size-label);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  padding: 0.7em 1em;
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: calc(var(--divider-thickness) * -1);
+  letter-spacing: 0.04em;
   color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: color var(--transition-ms) ease, border-color var(--transition-ms) ease;
 }
-.tabs [role="tab"][aria-selected="true"] {
-  color: var(--color-text);
-  border-bottom-color: var(--color-text);
+.tl-rec__title {
+  max-width: 18em;
+  font-family: var(--font-heading);
+  font-size: var(--tl-rec-size);
+  font-weight: var(--tl-rec-weight);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
-.tabpanel {
-  padding-block: 1.2em;
-  max-width: 60em;
+
+@media (max-width: 900px) {
+  .tl-findings { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--tl-finding-gap) * 2); }
+  .tl-open__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tl-category { grid-row: auto; grid-template-rows: none; }
 }
-.topline__open {
-  margin-block: 1.6em;
-  max-width: 60em;
-}
-.recommendations {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
-  gap: var(--grid-gutter);
-}
-.recommendations li {
-  /* rule removed 2026-12-17: whitespace carries structure (DESIGN.md) */
-  padding-top: 0.6em;
-}
-.recommendations .indexed__id {
-  display: block;
-  margin-bottom: 0.3em;
+@media (max-width: 640px) {
+  .tl-open__list, .tl-recs { grid-template-columns: minmax(0, 1fr); }
+  .tl-rec { grid-row: auto; grid-template-rows: none; }
 }
 
 /* ── Interactive reconstructions (07, 08) ─────────────────────── */

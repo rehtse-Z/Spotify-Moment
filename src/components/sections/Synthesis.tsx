@@ -187,7 +187,7 @@ export function Synthesis() {
             <CopyBlock block={c.topLine} />
           </Col>
         </Grid>
-        <TopLineTabs />
+        <TopLineReport />
         <StickyNoteGroup caption="Top line report · Challenged board · Assumptions 2 and 3. Unsigned team cards.">
               {toplineChallengedNotes.map((n, i) => (
                 <StickyNote key={i} note={n} />
@@ -213,75 +213,77 @@ export function Synthesis() {
   )
 }
 
-/** Confirmed / Challenged / Surprised as accessible tabs (arrow keys move between tabs). */
-function TopLineTabs() {
+/**
+ * One finding, identical in every category: optional reference (mono metadata
+ * style), title (18px Medium) and description (body size, Regular). A finding
+ * with no separate title (Surprised) shows its statement as the title. Sizes are
+ * the shared --tl-* tokens; there are no per-category overrides.
+ */
+function ResearchFinding({ refId, title, text }: { refId?: string; title: string; text?: string }) {
+  return (
+    <div className="tl-finding">
+      <dt className="tl-finding__title">
+        {refId && <span className="indexed__id tl-finding__ref">{refId}</span>}
+        {title}
+      </dt>
+      {text && <dd className="tl-finding__text">{text}</dd>}
+    </div>
+  )
+}
+
+/**
+ * Top line report (Esther, 2026-12-17): all three categories at once in one
+ * three-column grid (no tabs), open questions as a quieter two-column aside,
+ * and the four design recommendations as a 2 × 2 grid with the most weight.
+ * Hierarchy comes from type, scale and space only (DESIGN.md "Top line report").
+ */
+function TopLineReport() {
   const t = c.topLineTabs
-  const [active, setActive] = useState(t.tabs[0].id)
-  const onKey = (e: React.KeyboardEvent, i: number) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return
-    const next = (i + (e.key === "ArrowRight" ? 1 : -1) + t.tabs.length) % t.tabs.length
-    setActive(t.tabs[next].id)
-    document.getElementById(`tab-${t.tabs[next].id}`)?.focus()
-  }
   return (
     <div className="topline">
-      <div className="label-row">
-        <div role="tablist" aria-label="Top line report" className="tabs">
-          {t.tabs.map((tab, i) => (
-            <button
-              key={tab.id}
-              id={`tab-${tab.id}`}
-              role="tab"
-              type="button"
-              aria-selected={active === tab.id}
-              aria-controls={`panel-${tab.id}`}
-              tabIndex={active === tab.id ? 0 : -1}
-              onClick={() => setActive(tab.id)}
-              onKeyDown={(e) => onKey(e, i)}
-            >
-              {tab.name}
-            </button>
+      <section className="tl-group" aria-labelledby="tl-findings">
+        <div className="label-row">
+          <h4 className="label" id="tl-findings">Research findings</h4>
+          <Who who="TEAM" />
+        </div>
+        <div className="tl-findings">
+          {t.tabs.map((tab) => (
+            <div key={tab.id} className="tl-category">
+              <h5 className="tl-category__name">{tab.name}</h5>
+              <dl className="tl-category__items">
+                {tab.items.map((item, i) => (
+                  <ResearchFinding key={i} refId={item.ref || undefined} title={item.title || item.text} text={item.title ? item.text : undefined} />
+                ))}
+              </dl>
+            </div>
           ))}
         </div>
-        <Who who="TEAM" />
-      </div>
-      {t.tabs.map((tab) => (
-        <div key={tab.id} id={`panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} hidden={active !== tab.id} className="tabpanel">
-          <dl className="indexed">
-            {tab.items.map((item, i) => (
-              <div key={i}>
-                {item.ref && (
-                  <dt>
-                    <span className="indexed__id">{item.ref}</span> {item.title}
-                  </dt>
-                )}
-                <dd className={item.ref ? "" : "key-finding"}>{item.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      ))}
-      <p className="caption">{t.note}</p>
-      <div className="topline__open">
-        <div className="label">Open questions</div>
-        <ul className="evidence-list">
+        <p className="caption tl-note">{t.note}</p>
+      </section>
+
+      <section className="tl-group tl-open" aria-labelledby="tl-open">
+        <h4 className="label" id="tl-open">Open questions</h4>
+        <ul className="tl-open__list">
           {t.openQuestions.map((q) => (
             <li key={q}>{q}</li>
           ))}
         </ul>
-      </div>
-      <div className="label-row">
-        <h4 className="label">Design recommendations</h4>
-        <Who who="TEAM" />
-      </div>
-      <ol className="recommendations">
-        {t.recommendations.map((r) => (
-          <li key={r.id}>
-            <span className="indexed__id">{r.id}</span>
-            <Text as="span" value={r.text} />
-          </li>
-        ))}
-      </ol>
+      </section>
+
+      <section className="tl-group" aria-labelledby="tl-recs">
+        <div className="label-row">
+          <h4 className="label" id="tl-recs">Design recommendations</h4>
+          <Who who="TEAM" />
+        </div>
+        <ol className="tl-recs">
+          {t.recommendations.map((r) => (
+            <li key={r.id} className="tl-rec">
+              <span className="tl-rec__id">{r.id}</span>
+              <Text as="span" value={r.text} className="tl-rec__title" />
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   )
 }

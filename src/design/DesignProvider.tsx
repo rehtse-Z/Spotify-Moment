@@ -38,6 +38,7 @@ import {
   useFigureDividerControls,
   useDiagramExportControls,
   useFirstScreenControls,
+  useTopLineControls,
   useResearchControls,
   useTypography,
 } from "./controls"
@@ -103,6 +104,7 @@ export function DesignProvider({ children }: { children: ReactNode }) {
   const cl = useContributionLabelControls()
   const fd = useFigureDividerControls()
   const fs = useFirstScreenControls()
+  const tl = useTopLineControls()
 
   const cols = Math.round(g.gridColumns)
   const span = (of12: number) => Math.min(cols, Math.max(1, Math.round((of12 * cols) / 12)))
@@ -201,6 +203,17 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--fs-meta-gutter": px(fs.metadataGutter),
       "--fs-hero-height": `${fs.heroHeight}svh`,
       "--fs-hero-align": ({ top: "flex-start", center: "center", bottom: "flex-end" } as Record<string, string>)[fs.verticalAlignment] ?? "center",
+      // Section 06 Top Line Report: shared type for all three categories
+      "--tl-category-size": px(tl.categorySize),
+      "--tl-category-weight": tl.categoryWeight,
+      "--tl-title-size": px(tl.findingTitleSize),
+      "--tl-title-weight": tl.findingTitleWeight,
+      "--tl-heading-gap": px(tl.headingToContent),
+      "--tl-finding-gap": px(tl.findingGap),
+      "--tl-rec-size": px(tl.recommendationSize),
+      "--tl-rec-weight": tl.recommendationWeight,
+      "--tl-gutter": px(tl.columnGutter),
+      "--tl-group-gap": px(tl.groupSpacing),
       // Esther contribution label (background shared with sticky notes)
       "--contribution-size": px(cl.fontSize),
       "--contribution-pad-y": px(cl.paddingY),

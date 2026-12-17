@@ -235,6 +235,27 @@ export function useStickyNoteControls() {
   )
 }
 
+/** Section 06 Top Line Report (Esther, 2026-12-17): one set of type tokens shared by
+ *  Confirmed, Challenged and Surprised; recommendations carry the most weight. */
+export function useTopLineControls() {
+  return useDialKit(
+    "Top Line Report",
+    {
+      categorySize: [24, 18, 32, 0.5],
+      categoryWeight: [500, 400, 600, 100],
+      findingTitleSize: [18, 14, 24, 0.5],
+      findingTitleWeight: [500, 400, 600, 100],
+      headingToContent: [16, 4, 40, 1],
+      findingGap: [24, 8, 48, 1],
+      recommendationSize: [26, 20, 32, 0.5],
+      recommendationWeight: [400, 300, 600, 100],
+      columnGutter: [48, 24, 120, 1],
+      groupSpacing: [88, 48, 128, 1],
+    },
+    { id: "top-line-report", persist, defaultCollapsed: true },
+  )
+}
+
 /** Hairline between every visual and its caption (Esther, 2026-12-17). Shared by all figures. */
 export function useFigureDividerControls() {
   return useDialKit(

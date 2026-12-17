@@ -151,3 +151,14 @@ When two columns each hold subsection headings, the headings sit on shared grid 
 - Other EditorialColumns pairs have one heading per column; both start on the same top track.
 - The Esther label sits beside its heading, centred on it. Every heading row in a pair reserves the label height, so the label never moves a heading or changes a row.
 - Checked with a larger label and a much longer block in one column: heading positions still match exactly.
+
+## Top line report (Esther, 2026-12-17)
+
+Section 06 only. No tabs: Confirmed, Challenged and Surprised sit side by side in one three-column grid. Their headings share a top track (subgrid).
+
+- One shared `ResearchFinding` component and one set of `--tl-*` tokens (DialKit "Top Line Report") for all three categories. No per-category overrides, and nothing resizes by content length or state.
+- Category headings: 24px Medium 500. Finding titles: 18px Medium 500; a finding with no separate title (Surprised) uses its statement as the title. Descriptions: global body size, Regular 400, secondary gray. Reference numbers (A1-A4): the mono metadata style (`indexed__id`).
+- Spacing: 16px heading to content, 24px between findings, 88px between the three groups.
+- Open questions: secondary gray, two columns on the first two findings tracks, so it carries less weight than findings and recommendations.
+- Design recommendations: a 2 x 2 grid with shared rows. D01-D04 are small gray mono labels; titles are 26px Regular, the largest type in the subsection.
+- Hierarchy comes from type, scale and space only: no cards, fills, shadows or extra rules. Columns stack below 900px (findings) and 640px (questions, recommendations).
