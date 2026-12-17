@@ -65,6 +65,10 @@ const missing = (id: string, alt: string, who: Asset["who"], source: string, not
 
 export const assets = {
   /* ── Moments prototype B (TEAM) ──────────────────────────── */
+  a01: proto("a01", "a01-home.png", "238:2779", "Iteration A Home showing listening history and saved Moments.", "A01 · Home"),
+  a01b: proto("a01b", "a01b-create.png", "238:2900", "Iteration A Create screen with options for making a Moment.", "A01b · Create"),
+  a02: proto("a02", "a02-say-it-empty.png", "239:2880", "Iteration A Say it screen before a description is entered.", "A02 · Say it (empty)"),
+  a03: proto("a03", "a03-say-it-typed.png", "239:2819", "Iteration A Say it screen with a written description.", "A03 · Say it (typed)"),
   b01: proto("b01", "b01-home.png", "243:3265", "Home screen of the Moments prototype.", "B01 · Home"),
   b02: proto("b02", "b02-create.png", "243:3344", "Create menu with Moment offered alongside familiar creation options.", "B02 · Create"),
   b03: proto("b03", "b03-say-it-empty.png", "243:3458", "Say it screen with an empty description field.", "B03 · Say it, empty"),

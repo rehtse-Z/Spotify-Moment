@@ -134,7 +134,9 @@ export const concept = {
     paragraphs: [
       "The revised flow explored how to simplify the creation and refinement of a Moment. Instead of asking listeners to define every musical characteristic through separate steps, the experience brought descriptions, references, and contextual information into a more unified input.",
     ],
-    asset: "momentsA" as AssetId,
+    screens: ["a01", "a01b", "a02", "a03"] satisfies AssetId[],
+    reference: "Selected screens from the revised Moments flow. The complete prototype flow and design annotations are available in our original design file.",
+    referenceUrl: "https://www.figma.com/design/6gOrxFV42KO7xTeH23lrmT/IxD-481-Design?node-id=236-2779",
     facts: ["Revised after critique (Dec 7)", "10 steps", "Single entry", "Underline readback", "Fewer forms", "Music confirmation"],
   },
 
@@ -146,7 +148,7 @@ export const concept = {
       "The next iteration organized Moments around three interconnected touchpoints: expressing an intention, experiencing and refining the music, and preserving what made the experience meaningful.",
       "Rather than treating each function as a separate task, the prototype connected them within the natural progression of listening.",
     ],
-    asset: "momentsB" as AssetId,
+    screens: ["b01", "b03", "b09", "b14"] satisfies AssetId[],
     facts: ["Three touchpoints", "14 states"],
   },
 

@@ -9,7 +9,7 @@ type PrototypeRow = {
 }
 
 export function PrototypeGallery({ heading, label, rows, className }: {
-  heading: ReactNode
+  heading?: ReactNode
   label: string
   rows: readonly PrototypeRow[]
   className?: string
@@ -26,7 +26,7 @@ export function PrototypeGallery({ heading, label, rows, className }: {
 
   return (
     <div className={className} style={style}>
-      <div className="prototype-gallery__heading">{heading}</div>
+      {heading && <div className="prototype-gallery__heading">{heading}</div>}
       <div className="prototype-gallery__scroll" role="region" aria-label={label} tabIndex={0}>
         <div className="prototype-gallery__grid">
           {rows.map(row => (

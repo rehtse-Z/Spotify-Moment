@@ -80,7 +80,7 @@ async function go() {
         })
         assert.deepEqual(badAssets, [], 'Portfolio image loading')
       }
-      const gallery = page.locator('.prototype-gallery__scroll')
+      const gallery = page.getByRole('region', {name:'Original exploration screens', exact:true})
       if (await gallery.count()) {
         const geometry = await gallery.evaluate(el => {
           const rows = [...el.querySelectorAll('.prototype-gallery__row')]
@@ -122,6 +122,33 @@ async function go() {
           await page.keyboard.press('ArrowRight')
           await page.waitForFunction(() => document.querySelector('.prototype-gallery__scroll').scrollLeft > 0)
         }
+      }
+      const iterations = page.locator('.prototype-iteration')
+      if (await iterations.count()) {
+        assert.equal(await iterations.count(), 2)
+        for (const iteration of await iterations.all()) {
+          const metrics = await iteration.evaluate(el => {
+            const tags = el.querySelector('.prototype-iteration__tags')
+            const copy = el.querySelector('.copy')
+            const gallery = el.querySelector('.prototype-gallery__scroll')
+            const label = getComputedStyle(tags.querySelector('li'))
+            const width = node => node.getBoundingClientRect().width
+            return {
+              afterCopy: tags.getBoundingClientRect().top - copy.getBoundingClientRect().bottom,
+              beforeGallery: gallery.getBoundingClientRect().top - tags.getBoundingClientRect().bottom,
+              font: label.fontFamily,
+              weight: label.fontWeight,
+              widths: [...gallery.querySelectorAll('.figure__frame')].map(width),
+              originalsOnly: !el.querySelector('img[src*="-overview"]'),
+            }
+          })
+          assert.deepEqual([metrics.afterCopy, metrics.beforeGallery, metrics.weight], [24,44,'400'])
+          assert.match(metrics.font, /Roboto Mono/)
+          assert.equal(metrics.widths.length, 4)
+          assert.ok(metrics.widths.every(width => Math.abs(width - metrics.widths[0]) < 0.1))
+          assert.equal(metrics.originalsOnly, true)
+        }
+        assert.equal(await iterations.first().getByRole('link', {name:'View complete prototype flow ↗'}).count(), 1)
       }
       const captionWidths = await page.locator('#design-response .device').evaluateAll(figures =>
         figures.flatMap(figure => {

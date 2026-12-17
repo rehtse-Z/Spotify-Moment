@@ -92,19 +92,24 @@ export function Concept() {
         <ResearchDiagram id={c.evolutionDiagram} fallback={() => <Figure id={c.evolutionDiagram} className="diagram" zoom />} />
       </div>
 
-      <Grid className="block">
-        {[c.prototypeA, c.prototypeB].map((p) => (
-          <Col key={p.label} span={Math.round(cols / 2)} className="prototype-iteration">
-            <CopyBlock block={p} />
-            <ul className="tags">
-              {p.facts.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-            <Figure id={p.asset} zoom className="prototype-overview" />
-          </Col>
-        ))}
-      </Grid>
+      {[c.prototypeA, c.prototypeB].map((iteration) => (
+        <div className="block prototype-iteration" key={iteration.label}>
+          <CopyBlock block={iteration} />
+          <ul className="tags prototype-iteration__tags">
+            {iteration.facts.map((fact) => <li key={fact}>{fact}</li>)}
+          </ul>
+          <PrototypeGallery
+            label={`${iteration.label} selected screens`}
+            rows={[{ label: "Selected screens", screens: iteration.screens }]}
+          />
+          {"reference" in iteration && (
+            <div className="caption prototype-iteration__reference">
+              <p>{iteration.reference}</p>
+              <a href={iteration.referenceUrl} target="_blank" rel="noreferrer">View complete prototype flow ↗</a>
+            </div>
+          )}
+        </div>
+      ))}
 
       <Grid className="block">
         <Col span={textCols}>
