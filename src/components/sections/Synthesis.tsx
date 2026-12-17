@@ -1,8 +1,8 @@
 import { ResearchDiagram } from "../../diagrams"
 import { PersonalContributionLabel } from "../PersonalContributionLabel"
-import { StickyNote, StickyNoteGroup } from "../StickyNote"
+import { HorizontalResearchBoard, StickyNote, StickyNoteGroup } from "../StickyNote"
 import { codeNote, themeBoardNotes, toplineChallengedNotes, translationGapNote } from "../../content/board-notes"
-import { useState } from "react"
+import { useEffect, useRef, useState, type MouseEvent } from "react"
 import { synthesis as c } from "../../content"
 import { useLayout } from "../../design/DesignProvider"
 import { Col, CopyBlock, DEV, Figure, Grid, LabelRow, Section, Text, Who } from "../primitives"
@@ -11,6 +11,31 @@ import { Col, CopyBlock, DEV, Figure, Grid, LabelRow, Section, Text, Who } from 
 export function Synthesis() {
   const { cols, textCols } = useLayout()
   const rest = cols - textCols
+  const navigation = useRef<AbortController | null>(null)
+  useEffect(() => () => navigation.current?.abort(), [])
+
+  // Preserve native anchor history and focus. Some browsers continue smooth
+  // fragment navigation even after the user starts scrolling manually.
+  function watchNavigation(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    navigation.current?.abort()
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const controller = new AbortController()
+    navigation.current = controller
+    const options = { signal: controller.signal, passive: true }
+    const stop = () => {
+      controller.abort()
+      window.scrollTo({ top: window.scrollY, behavior: "instant" })
+    }
+    window.addEventListener("wheel", stop, options)
+    window.addEventListener("touchmove", stop, options)
+    window.addEventListener("keydown", e => {
+      if (["PageUp", "PageDown", "ArrowUp", "ArrowDown", "Home", "End", " ", "Escape"].includes(e.key)) stop()
+    }, options)
+    document.addEventListener("scrollend", () => controller.abort(), options)
+  }
+
+  const targets = ["participants", "eight-categories", "coding-method", "thematic-synthesis", c.topLine.id]
   return (
     <Section meta={c.section}>
       <Grid className="block">
@@ -19,19 +44,21 @@ export function Synthesis() {
         </Col>
         <Col span={rest}>
           <ol className="pipeline" aria-label="Research process">
-            {c.pipeline.steps.map((s) => (
+            {c.pipeline.steps.map((s, i) => (
               <li key={s.name}>
-                <span>{s.name}</span>
-                <Who who={s.who} />
+                <a href={`#${targets[i]}`} onClick={watchNavigation}>
+                  <span>{s.name}</span>
+                  <Who who={s.who} />
+                  <span className="pipeline__arrow" aria-hidden="true">→</span>
+                </a>
               </li>
             ))}
           </ol>
         </Col>
       </Grid>
-      <ResearchDiagram id={c.pipeline.diagram} fallback={() => <Figure id={c.pipeline.diagram} className="diagram block" zoom />} />
 
       <Grid className="block">
-        <Col span={textCols}>
+        <Col span={textCols} id="eight-categories">
           <LabelRow label={c.categories.label} who={c.categories.who} as="h3" />
           <ol className="categories">
             {c.categories.items.map((cat) => (
@@ -46,7 +73,7 @@ export function Synthesis() {
       </Grid>
 
       <Grid className="block">
-        <Col span={textCols}>
+        <Col span={textCols} id="coding-method">
           <CopyBlock block={c.codingMethod} />
         </Col>
       </Grid>
@@ -57,18 +84,20 @@ export function Synthesis() {
         <div className="codes">
           {c.codes.items.map((code) => (
             <article key={code.id} className="code">
-              <h4 className="code__name">
-                <span className="code__id">Code {code.id}</span> {code.name}
-              </h4>
-              <p className="code__gist">{code.gist}</p>
-              <dl>
-                <dt className="label">Inclusion</dt>
-                <dd>{code.inclusion}</dd>
-                <dt className="label">Exclusion</dt>
-                <dd>{code.exclusion}</dd>
-              </dl>
-              <StickyNoteGroup caption={`Code ${code.id} · from the Theme 1 board`}>
-                <StickyNote note={codeNote("theme-01", code.id)} />
+              <div className="code__definition">
+                <h4 className="code__name">
+                  <span className="code__id">Code {code.id}</span> {code.name}
+                </h4>
+                <p className="code__gist">{code.gist}</p>
+                <dl>
+                  <dt className="label">Inclusion</dt>
+                  <dd>{code.inclusion}</dd>
+                  <dt className="label">Exclusion</dt>
+                  <dd>{code.exclusion}</dd>
+                </dl>
+              </div>
+              <StickyNoteGroup divider caption={`Code ${code.id} · from the Theme 1 board`}>
+                <StickyNote layout="full-column" note={codeNote("theme-01", code.id)} />
               </StickyNoteGroup>
             </article>
           ))}
@@ -76,7 +105,7 @@ export function Synthesis() {
       </div>
 
       <Grid className="block">
-        <Col span={textCols}>
+        <Col span={textCols} id="thematic-synthesis">
           <CopyBlock block={c.thematicSynthesis} />
         </Col>
         <Col span={rest}>
@@ -123,14 +152,12 @@ export function Synthesis() {
                     <figcaption className="caption">Anonymous participant · quoted from the original Theme 1 board</figcaption>
                   </figure>
                 )}
-                {t.openQuestion && <p className="caption">Open question: {t.openQuestion}</p>}
               </Col>
             </Grid>
-            <StickyNoteGroup caption={`Theme ${Number(t.id.slice(-2))} board · framing note and codes. Participant notes and quotes on the original board are not shown.`}>
-              {themeBoardNotes[t.id as keyof typeof themeBoardNotes].map((n, i) => (
-                <StickyNote key={i} note={n} />
-              ))}
-            </StickyNoteGroup>
+            <HorizontalResearchBoard
+              notes={themeBoardNotes[t.id as keyof typeof themeBoardNotes]}
+              label={`Theme ${Number(t.id.slice(-2))} board`}
+            />
             {t.diagram && <ResearchDiagram id={t.diagram} fallback={() => <Figure id={t.diagram!} className="diagram" zoom />} />}
           </article>
         ))}

@@ -1,4 +1,4 @@
-import { StrictMode, lazy, Suspense } from "react"
+import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import "../styles/global.css"
 import { DesignProvider } from "../design/DesignProvider"
@@ -13,26 +13,13 @@ import { Concept } from "../components/sections/Concept"
 import { DesignResponse } from "../components/sections/DesignResponse"
 import { Reflection } from "../components/sections/Reflection"
 
-/* ── PROTOTYPE (Phase 03A, dev only) ───────────────────────────────
- * The first-screen variant harness. import.meta.env.DEV is false in
- * production builds, so this branch and the src/proto chunk are removed and
- * the Phase 02 FirstScreen renders. Delete this block with src/proto/. */
-const HeroPrototype = import.meta.env.DEV ? lazy(() => import("../proto/hero/HeroPrototype")) : null
-/* ── END PROTOTYPE ─────────────────────────────────────────────── */
-
 /** One continuous, vertically scrolling portfolio page. Sections render in reading order. */
 function PortfolioPage() {
   return (
     <DesignProvider>
       <SiteHeader />
       <main>
-        {HeroPrototype ? (
-          <Suspense fallback={<FirstScreen />}>
-            <HeroPrototype />
-          </Suspense>
-        ) : (
-          <FirstScreen />
-        )}
+        <FirstScreen />
         <Context />
         <TurningPoints />
         <Fieldwork />

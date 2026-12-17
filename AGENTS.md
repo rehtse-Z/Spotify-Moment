@@ -1,5 +1,14 @@
 # AGENTS.md — Listening as a Lived Experience. (DES 481 portfolio)
 
+## Quiet Editorial · Current Build
+
+Esther approved this as the sole visual baseline. Refine the existing implementation
+in place. Do not introduce alternate layouts, restore earlier prototypes, or add a
+variant picker. Historical reports and checkpoint `bac846e` are archival references.
+Keep approved text, research assets, attribution, interactions and saved DialKit
+settings intact. Use `src/design/controls.ts` for defaults and preserve panel IDs.
+
+
 Instructions for any coding agent (Codex, Claude Code, Cursor) working in this
 repository. Read `CODEX-HANDOFF.md` for architecture and `DESIGN.md` for the
 standing design decisions.
@@ -45,7 +54,7 @@ standing design decisions.
 
 ## Design rules (summary of DESIGN.md)
 
-- Art direction: Quiet Editorial Minimalism. Black and white. Spotify green only in
+- Art direction: Quiet Editorial · Current Build. Black and white. Spotify green only in
   original product UI and meaningful interaction states.
 - "Use whitespace and typography to establish structure. Use dividing lines only when
   they serve a clear informational purpose."
@@ -55,8 +64,16 @@ standing design decisions.
 - Figure divider 0.5px #C8C8C8, 12px above / 8px below, visual width.
 - Two-column editorial text via `EditorialColumns`; section headings #111111.
 
-## Dev-only tooling
+## Build boundaries
 
-DialKit, the DialKit editor wrapper, the hero variant picker, diagram SVG export,
-verify notes and missing-asset placeholders must stay behind `import.meta.env.DEV`
-and never appear in the production build. Check `dist/` after building.
+Keep the public portfolio free of the editor. Only local development and the
+separate `npm run build:dialkit` site expose the DialKit panel. Hosted tuning
+persists in each browser. Source writes, SVG export, trial fonts, verification
+notes and missing-asset placeholders remain local development features only.
+Review both output directories before publishing. Never upload the checkout.
+
+### Submission handoff · Section 06
+
+Quiet Editorial · Current Build remains the sole baseline. Keep the five anchor links and omit the duplicate flow diagram. Preserve the full-column Code 22 / Code 03 pair. Only Theme 01–03 use HorizontalResearchBoard with shared StickyNote typography, measured widths, equal heights per row, 24px gaps and native keyboard, touch and mouse scrolling. Keep theme labels beside keywords without arrows. Omit the standalone novelty question while retaining report questions and original notes.
+
+Keep all six board controls in DialKit. Browser adjustments persist per origin. Pending before a new production release, confirm any browser-only overrides against committed defaults and verify both hosted builds. Never merge the development branch automatically.

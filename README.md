@@ -1,4 +1,10 @@
 # Spotify-Moment
+
+[Portfolio](https://spotify-moment-snowy.vercel.app/) · [DialKit editor](https://spotify-moment-dialkit.vercel.app/) · [Individual Reflection](https://spotify-moment-snowy.vercel.app/reflection/)
+
+The hosted editor stores adjustments in your browser. It cannot change the public portfolio.
+Use `npm run build` for the public site and `npm run build:dialkit` for the editor.
+
 Esther's Personal Portfolio Page for DES 481 | Spotify
 
 **Listening as a Lived Experience.** — research portfolio, release v1.0 (Quiet Editorial).

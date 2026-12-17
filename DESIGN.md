@@ -1,8 +1,17 @@
 # DESIGN.md — Listening as a Lived Experience. (DES 481)
 
+## Quiet Editorial · Current Build
+
+Esther approved this as the sole visual baseline. Refine the existing implementation
+in place. Do not introduce alternate layouts, restore earlier prototypes, or add a
+variant picker. Historical reports and checkpoint `bac846e` are archival references.
+Keep approved text, research assets, attribution, interactions and saved DialKit
+settings intact. Use `src/design/controls.ts` for defaults and preserve panel IDs.
+
+
 Standing design decisions for the portfolio website. Each entry records what
 was decided, by whom, and where it lives in the code. Esther has final
-creative and design authority; ChatGPT reviews; Claude implements.
+creative and design authority. ChatGPT reviews and coding agents implement.
 
 ## Structure: whitespace over rules (Esther, 2026-12-17)
 
@@ -17,7 +26,7 @@ creative and design authority; ChatGPT reviews; Claude implements.
 - Kept, because they carry information:
   - the 0.5px gray divider between a visual and its caption (`FigureDivider`);
   - section dividers between the nine sections and the header/footer rules;
-  - the separators between the four Research Turning Points (the reference layout);
+  - the subtle separators between Starting Assumptions, with whitespace between research questions;
   - lines inside research diagrams, the interview timeline bars, and original or
     reconstructed product interfaces (tags, library rows, phone UI).
 
@@ -52,3 +61,21 @@ Secondary descriptions and captions stay gray.
 
 Black and white. Spotify green only in original product UI and meaningful
 interaction states.
+
+
+## Section 03 and 04 refinements
+
+Section 03 places the personal question and assumption on the left, then a balanced
+team framework after 80px. Both columns share body typography and align their
+introductions and first items. Keep the 120px default gutter and stack on mobile.
+
+Section 04 uses four unboxed transformation buttons on a common arrow axis.
+Start collapsed and allow one open row. Keep the three evidence columns on wide
+screens, preserve links and contribution labels, and respect reduced motion.
+The default height transition is 220ms. Keep the provenance caption and divider.
+
+### Submission handoff · Section 06
+
+Quiet Editorial · Current Build remains the sole baseline. Keep the five anchor links and omit the duplicate flow diagram. Preserve the full-column Code 22 / Code 03 pair. Only Theme 01–03 use HorizontalResearchBoard with shared StickyNote typography, measured widths, equal heights per row, 24px gaps and native keyboard, touch and mouse scrolling. Keep theme labels beside keywords without arrows. Omit the standalone novelty question while retaining report questions and original notes.
+
+Keep all six board controls in DialKit. Browser adjustments persist per origin. Pending before a new production release, confirm any browser-only overrides against committed defaults and verify both hosted builds. Never merge the development branch automatically.

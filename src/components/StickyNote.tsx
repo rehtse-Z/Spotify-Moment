@@ -10,18 +10,15 @@
  * Attribution (note.who) stays in board-notes.ts but is not drawn on the note
  * (Esther, 2026-12-17: no labels on sticky notes).
  *
- * Every note shares one set of tokens (the "Sticky Notes" DialKit panel →
- * --sticky-note-* CSS variables) and one width: --sticky-note-width, three of
- * the 12 page columns, computed from the page grid rather than the parent.
- * There are no per-type variants and no className/style passthrough on the note,
- * so a call site cannot restyle a single note.
+ * Notes share DialKit tokens. The default width follows the page grid.
+ * Only the paired coding definitions use the full-column layout.
  *
  *   <StickyNoteGroup caption="…">
  *     {notes.map((n, i) => <StickyNote key={i} note={n} />)}
  *   </StickyNoteGroup>
  */
-import { FigureCaption } from "./primitives"
-import { Fragment, type ReactNode } from "react"
+import { FigureCaption, FigureDivider } from "./primitives"
+import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react"
 import type { BoardNote } from "../content/board-notes"
 
 /** Renders **bold** spans: emphasis carried over from the original note. */
@@ -89,20 +86,93 @@ function Body({ note }: { note: BoardNote }) {
   }
 }
 
-export function StickyNote({ note }: { note: BoardNote }) {
+export function StickyNote({ note, layout = "grid" }: { note: BoardNote; layout?: "grid" | "full-column" }) {
   return (
-    <li className="sticky-note">
+    <li className={layout === "full-column" ? "sticky-note sticky-note--full-column" : "sticky-note"}>
       <Body note={note} />
     </li>
   )
 }
 
 /** A row of notes on the page grid, with the reconstruction label and caption. */
-export function StickyNoteGroup({ caption, children }: { caption: string; children: ReactNode }) {
+export function StickyNoteGroup({ caption, children, divider = false }: { caption: string; children: ReactNode; divider?: boolean }) {
   return (
     <figure className="sticky-notes">
       <ul className="sticky-notes__list">{children}</ul>
+      {divider && <FigureDivider />}
       <FigureCaption kind="Reconstruction, verbatim board text">{caption}</FigureCaption>
+    </figure>
+  )
+}
+
+// Measure real wrapped paragraphs offscreen so resizing never resets scrollLeft.
+function fitBoard(list: HTMLUListElement) {
+  const probe = list.cloneNode(true) as HTMLUListElement
+  probe.classList.add("research-board--probe")
+  probe.inert = true
+  list.after(probe)
+  try {
+    const cards = Array.from(probe.children) as HTMLElement[]
+    const style = getComputedStyle(probe)
+    const target = parseFloat(style.getPropertyValue("--board-height"))
+    for (const card of cards) card.style.width = "var(--board-max)"
+    const height = Math.max(target, ...cards.map(card => card.getBoundingClientRect().height))
+    const bounds = cards.map(card => ({
+      low: Math.ceil(parseFloat(getComputedStyle(card).minWidth)),
+      high: Math.ceil(card.getBoundingClientRect().width),
+    }))
+    // Batch writes and reads for each binary search step.
+    while (bounds.some(({low, high}) => low < high)) {
+      cards.forEach((card, i) => {
+        const {low, high} = bounds[i]
+        card.style.width = Math.floor((low + high) / 2) + "px"
+      })
+      cards.forEach((card, i) => {
+        const range = bounds[i]
+        const mid = Math.floor((range.low + range.high) / 2)
+        if (card.getBoundingClientRect().height > height) range.low = mid + 1
+        else range.high = mid
+      })
+    }
+    Array.from(list.children).forEach((card, i) => {
+      ;(card as HTMLElement).style.width = bounds[i].high + "px"
+    })
+  } finally {
+    probe.remove()
+  }
+}
+
+export function HorizontalResearchBoard({ notes, label }: { notes: BoardNote[]; label: string }) {
+  const ref = useRef<HTMLUListElement>(null)
+  useLayoutEffect(() => {
+    const list = ref.current!
+    let frame = 0
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => fitBoard(list))
+    }
+    const resize = new ResizeObserver(schedule)
+    resize.observe(list)
+    const tokens = new MutationObserver(schedule)
+    tokens.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] })
+    document.fonts.addEventListener("loadingdone", schedule)
+    schedule()
+    return () => {
+      resize.disconnect()
+      tokens.disconnect()
+      document.fonts.removeEventListener("loadingdone", schedule)
+      cancelAnimationFrame(frame)
+    }
+  }, [notes])
+
+  return (
+    <figure className="sticky-notes">
+      <ul className="sticky-notes__list research-board" ref={ref} tabIndex={0} aria-label={label}>
+        {notes.map((note, i) => <StickyNote key={i} note={note} />)}
+      </ul>
+      <FigureCaption kind="Reconstruction, verbatim board text">
+        {label} · framing note and codes. Participant notes and quotes on the original board are not shown.
+      </FigureCaption>
     </figure>
   )
 }

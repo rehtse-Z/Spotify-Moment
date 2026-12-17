@@ -19,16 +19,18 @@ import "@fontsource/roboto-mono/700.css"
 // this Mac via local(). Production never loads this file (Geist fallback).
 if (import.meta.env.DEV) import("../styles/fonts-local-dev.css")
 import {
+  editorEnabled,
   useAppearance,
   useDesignResponseControls,
   useGlobalLayout,
-  useHeroControls,
+  useDeviceControls,
   useMotionControls,
   useOverviewControls,
   useDiagramControls,
   useResearchQuestionControls,
   useTurningPointControls,
   useStickyNoteControls,
+  useResearchBoardControls,
   useContributionLabelControls,
   useFigureDividerControls,
   useDiagramExportControls,
@@ -43,9 +45,6 @@ export interface Layout {
   cols: number
   /** Convert a span measured on a 12-column grid to the current column count. */
   span: (of12: number) => number
-  heroCols: number
-  factsCols: number
-  heroPosition: string
   textCols: number
   artifactCols: number
   annotationCols: number
@@ -54,13 +53,21 @@ export interface Layout {
   twoColumnBreakpoint: number
 }
 
-/** Dev-only editor wrapper (search, categories, accordion, resize, dock). The
- *  dead branch is dropped from production builds, so no chunk or CSS ships. */
-const DialKitShell = import.meta.env.DEV
+/** The hosted editor uses production-safe content and browser-local settings. */
+const DialKitShell = editorEnabled
   ? lazy(() => import("./DialKitShell").then((m) => ({ default: m.DialKitShell })))
   : () => null
 
 const LayoutContext = createContext<Layout | null>(null)
+
+function LocalDiagramExports() {
+  useDiagramExportControls((a) => {
+    if (!import.meta.env.DEV) return
+    if (a === "exportAll") exportDiagrams("all")
+    if (a === "exportVisible") exportDiagrams("visible")
+  })
+  return null
+}
 
 export function useLayout(): Layout {
   const ctx = useContext(LayoutContext)
@@ -79,7 +86,7 @@ export function DesignProvider({ children }: { children: ReactNode }) {
   const g = useGlobalLayout()
   const t = useTypography()
   const a = useAppearance()
-  const h = useHeroControls()
+  const devices = useDeviceControls()
   const r = useResearchControls()
   const d = useDesignResponseControls()
   const m = useMotionControls()
@@ -87,14 +94,10 @@ export function DesignProvider({ children }: { children: ReactNode }) {
   const dg = useDiagramControls()
   const rq = useResearchQuestionControls()
   const tp = useTurningPointControls()
+  const board = useResearchBoardControls()
   const sn = useStickyNoteControls()
   const cl = useContributionLabelControls()
   const fd = useFigureDividerControls()
-  useDiagramExportControls((a) => {
-    if (!import.meta.env.DEV) return
-    if (a === "exportAll") exportDiagrams("all")
-    if (a === "exportVisible") exportDiagrams("visible")
-  })
   const fs = useFirstScreenControls()
 
   const cols = Math.round(g.gridColumns)
@@ -141,11 +144,8 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--color-placeholder": a.placeholder,
       "--divider-thickness": px(a.dividerThickness),
       "--radius": px(a.cornerRadius),
-      // Hero & facts
-      "--device-height": px(h.deviceHeight),
-      "--device-gap": px(h.deviceGap),
-      "--hero-column-gap": px(h.columnGap),
-      "--title-spacing": px(h.titleSpacing),
+      // Device screens
+      "--device-height": px(devices.deviceHeight),
       // Project overview (02)
       "--ov-left": `${ov.columnRatio}fr`,
       "--ov-right": `${1 - ov.columnRatio}fr`,
@@ -158,6 +158,12 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--gallery-space-above": px(ov.spaceAboveGallery),
       "--gallery-space-below": px(ov.spaceBelowGallery),
       // Sticky notes: one token set for every note (components/StickyNote.tsx)
+      "--board-min": px(board.minimumNoteWidth),
+      "--board-height": px(board.sharedNoteHeight),
+      "--board-max": px(board.maximumPreferredNoteWidth),
+      "--board-pad": px(board.internalPadding),
+      "--board-gap": px(board.noteGap),
+      "--board-scrollbar": board.showScrollbar ? "thin" : "none",
       "--sticky-note-columns": Math.round(sn.widthColumns),
       "--sticky-note-bg": sn.background,
       "--sticky-note-font": sn.fontFamily,
@@ -205,7 +211,9 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--tp-measure": px(tp.textMaxWidth),
       "--tp-col-gap": px(tp.columnGap),
       "--tp-changed-weight": tp.changedWeight,
-      "--tp-spacing": px(tp.verticalSpacing),
+      "--tp-row-spacing": px(tp.rowSpacing),
+      "--tp-expanded-spacing": px(tp.expandedContentSpacing),
+      "--tp-duration": `${tp.animationDuration}ms`,
       "--tp-head-gap": px(tp.headToColumns),
       // Research sections
       "--artifact-scale": r.artifactScale,
@@ -230,9 +238,6 @@ export function DesignProvider({ children }: { children: ReactNode }) {
     diagram: dg,
     cols,
     span,
-    heroCols: span(h.heroWidth),
-    factsCols: span(h.factsPanelWidth),
-    heroPosition: h.imagePosition,
     textCols: span(r.textColumnWidth),
     artifactCols,
     annotationCols: span(d.annotationWidth),
@@ -243,9 +248,9 @@ export function DesignProvider({ children }: { children: ReactNode }) {
   return (
     <LayoutContext.Provider value={layout}>
       {children}
-      {/* The editor only renders on the dev server; production builds hide it. */}
-      {import.meta.env.DEV && <DialRoot position="top-right" theme="light" />}
-      {import.meta.env.DEV && (
+      {import.meta.env.DEV && <LocalDiagramExports />}
+      {editorEnabled && <DialRoot position="top-right" theme="light" />}
+      {editorEnabled && (
         <Suspense fallback={null}>
           <DialKitShell />
         </Suspense>

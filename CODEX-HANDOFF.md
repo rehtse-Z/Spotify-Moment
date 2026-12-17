@@ -1,10 +1,22 @@
-# CODEX-HANDOFF.md — Release v1.0
+# CODEX-HANDOFF.md — Quiet Editorial · Current Build
 
-Handoff for continuing the DES 481 research portfolio ("Listening as a Lived
+## Quiet Editorial · Current Build
+
+Esther approved this as the sole visual baseline. Refine the existing implementation
+in place. Do not introduce alternate layouts, restore earlier prototypes, or add a
+variant picker. Historical reports and checkpoint `bac846e` are archival references.
+Keep approved text, research assets, attribution, interactions and saved DialKit
+settings intact. Use `src/design/controls.ts` for defaults and preserve panel IDs.
+
+
+Development handoff for continuing the DES 481 research portfolio ("Listening as a Lived
 Experience.") in Codex. Project rules: `AGENTS.md`. Design decisions: `DESIGN.md`.
 
 - GitHub: https://github.com/rehtse-Z/Spotify-Moment (branch `main`, tag `v1.0.0`)
 - Vercel production: https://spotify-moment-snowy.vercel.app (project `spotify-moment`, auto-deploys from `main`)
+- Hosted editor: https://spotify-moment-dialkit.vercel.app (project `spotify-moment-dialkit`).
+- The latest design is on `dev/phase-03c`. The public deployment was prepared from
+  this branch. Check for newer work before a future push to `main` triggers a deployment.
 - Local path: `~/Desktop/Developer`
 
 ## Architecture and stack
@@ -50,11 +62,13 @@ Node is installed at `~/.local/node/bin` on Esther's Mac (add it to PATH).
 ## DialKit
 
 - DialKit 3.0.1. Panels are `useDialKit` hooks in `src/design/controls.ts`; each panel's
-  defaults are the shipped values. `DialRoot` renders only in dev.
+  defaults are the shipped values. The public site uses `npm run build` and `dist/`.
+  The separate hosted editor uses `npm run build:dialkit` and `dist-dialkit/`.
+  Both share the same design. Hosted edits persist only in the current browser.
 - Values persist in the browser's localStorage (`dialkit:<panel-id>`); "Save" writes a
   version back into source through the `dialkit/vite` plugin (dev server only).
   At v1.0 every saved value equals the source defaults.
-- `src/design/DialKitShell.tsx` + `dialkit-editor.css` (dev only) add search,
+- `src/design/DialKitShell.tsx` + `dialkit-editor.css` (local and hosted editors) add search,
   categories (Global / Sections / Components / Motion), one-group-at-a-time,
   280–480px resize and a docked sidebar. Its own UI prefs: localStorage `dk-editor-ui`.
 - "Diagram Export" panel exports SVGs of the diagrams (dev only).
@@ -68,7 +82,8 @@ Node is installed at `~/.local/node/bin` on Esther's Mac (add it to PATH).
 - `PersonalContributionLabel.tsx` — `[Esther]` labels and the contribution legend.
 - `diagram/` — `Diagram`, `DiagramFigure`, `FlowDiagram`, `Proportion` (SVG, token-driven).
 - `sections/` — one layout component per section.
-- `src/proto/hero/` — dev-only first-screen variant picker; production uses Quiet Editorial.
+- `src/components/sections/Introduction.tsx` renders the same FirstScreen in development and production.
+- Device Screens keeps the original `hero-facts` ID for saved device height. Turning Points controls row spacing, expanded spacing and motion. The original overview SVG remains available for development export.
 
 ## Research asset organization
 
@@ -79,7 +94,7 @@ Node is installed at `~/.local/node/bin` on Esther's Mac (add it to PATH).
 
 ## Approved art direction and decisions
 
-Quiet Editorial Minimalism: black and white, whitespace over rules, Spotify green only
+Quiet Editorial · Current Build: black and white, whitespace over rules, Spotify green only
 in product UI. Full list with dates in `DESIGN.md`.
 
 ## Known issues and unfinished work
@@ -106,3 +121,9 @@ find-animation-opportunities, forms-and-inputs, gestures, get-creative, interrup
 kitchen-sink, learn-taste, package-my-work, performance, pick-ui-library,
 product-thinking, prototype, unslop-writing, writing-skills), plus write-swift.
 Do not run writing skills on approved copy.
+
+### Submission handoff · Section 06
+
+Quiet Editorial · Current Build remains the sole baseline. Keep the five anchor links and omit the duplicate flow diagram. Preserve the full-column Code 22 / Code 03 pair. Only Theme 01–03 use HorizontalResearchBoard with shared StickyNote typography, measured widths, equal heights per row, 24px gaps and native keyboard, touch and mouse scrolling. Keep theme labels beside keywords without arrows. Omit the standalone novelty question while retaining report questions and original notes.
+
+Keep all six board controls in DialKit. Browser adjustments persist per origin. Pending before a new production release, confirm any browser-only overrides against committed defaults and verify both hosted builds. Never merge the development branch automatically.

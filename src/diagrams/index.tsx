@@ -17,6 +17,7 @@ import { DiagramFigure } from "../components/diagram/DiagramFigure"
 import { FlowDiagram } from "../components/diagram/FlowDiagram"
 import { NestedFields, ProportionBar } from "../components/diagram/Proportion"
 import type { AssetId } from "../content/assets"
+import { ThemeStructure } from "./ThemeStructure"
 import { NegotiatedPersonalization } from "./NegotiatedPersonalization"
 
 const n = (title: string, more: Partial<{ eyebrow: string; body: string; items: string[]; emphasis: boolean }> = {}) => ({ title, ...more })
@@ -26,6 +27,13 @@ interface NativeDiagram {
   /** The original diagram's footnote, shown in the caption. */
   note?: string
 }
+
+export const turningPointRows = [
+  ["01", "Identity", "Intention"],
+  ["02", "Personal intuition", "Diverse listening intentions"],
+  ["03", "Curation", "Low-commitment listening"],
+  ["04", "Listening data", "Lived memories"],
+] as const
 
 export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
   dPersonalization: { render: () => <NegotiatedPersonalization /> },
@@ -38,12 +46,7 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
         exportName="02-turning-points"
         title="Four research turning points"
         desc="Four turning points, each from a starting belief to a changed understanding: Identity to Intention; Personal intuition to Diverse listening intentions; Curation to Low-commitment listening; Listening data to Lived memories."
-        rows={[
-          ["01", "Identity", "Intention"],
-          ["02", "Personal intuition", "Diverse listening intentions"],
-          ["03", "Curation", "Low-commitment listening"],
-          ["04", "Listening data", "Lived memories"],
-        ].map(([label, from, to]) => ({ label, stages: [{ nodes: [n(from)] }, { nodes: [n(to, { emphasis: true })], link: "arrow" as const }] }))}
+        rows={turningPointRows.map(([label, from, to]) => ({ label, stages: [{ nodes: [n(from)] }, { nodes: [n(to, { emphasis: true })], link: "arrow" as const }] }))}
       />
     ),
   },
@@ -113,22 +116,7 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
 
   dThemeStructure: {
     note: "Three interconnected core themes. Not quantitative data or original artifact.",
-    render: () => (
-      <FlowDiagram
-        exportName="06-theme-structure"
-        title="Moment → Expression → Agency"
-        desc="Three interconnected core themes: Intention, what the moment needs; Expression, the subjective feeling; Agency, how to steer the experience."
-        rows={[
-          {
-            stages: [
-              { nodes: [n("Intention", { body: "What the moment needs" })] },
-              { link: "arrow", nodes: [n("Expression", { body: "The subjective feeling" })] },
-              { link: "arrow", nodes: [n("Agency", { body: "How to steer the experience" })] },
-            ],
-          },
-        ]}
-      />
-    ),
+    render: () => <ThemeStructure />,
   },
 
   dTranslationGap: {

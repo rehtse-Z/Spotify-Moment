@@ -193,7 +193,7 @@
 @media print {
   html, body { width: 11in; height: 17in; margin: 0; background: #fff; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .dialkit-root, .grid-overlay, .site-header, .proto-picker, .dev-only, .d-export { display: none !important; }
+  .dialkit-root, .grid-overlay, .site-header, .dev-only, .d-export { display: none !important; }
   .cover {
     width: 11in;
     height: 17in;

@@ -5,7 +5,6 @@ import { DEV, Figure, FigureDivider, LabelRow, Text } from "../primitives"
 /**
  * 01 — Introduction, then 02 — Hero & Project Overview as a vertical editorial
  * composition: overview text in a balanced grid, then the screens as a gallery.
- * The Phase 02 side-by-side version is kept in src/proto/hero/Phase02Baseline.tsx.
  */
 export function FirstScreen() {
   return (

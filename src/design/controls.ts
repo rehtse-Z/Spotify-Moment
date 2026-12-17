@@ -3,15 +3,16 @@
  *
  * The defaults below ARE the site's design tokens. In development, the DialKit
  * panel edits them live; its "Save" button writes the chosen values back into
- * this file (via the dialkit/vite plugin). In production the panel is hidden and
+ * this file (via the dialkit/vite plugin). On the public portfolio the panel is hidden and
  * these defaults are used as they are.
  *
  * Keep each config as an inline object literal so Save can find and rewrite it.
  */
 import { useDialKit } from "dialkit"
 
-/** Persist values, versions and thumbnails across reloads, in development only. */
-const persist = import.meta.env.DEV
+/** Persist values, versions and thumbnails across reloads, in the local and hosted editors. */
+export const editorEnabled = import.meta.env.DEV || import.meta.env.MODE === "dialkit"
+const persist = editorEnabled
 
 const FONT_STACKS = [
   // Phonic Trial: local evaluation only. "Phonic Local" is defined in
@@ -63,10 +64,9 @@ export function useTypography() {
     "Typography",
     {
       // Phase 03B (Quiet Editorial): Geist for text, a compact scale.
-      // Phase 02 values in comments.
-      headingFont: { type: "select", options: FONT_STACKS, default: TEXT_FONT }, // 03B Geist; Phase 02 Helvetica
-      bodyFont: { type: "select", options: FONT_STACKS, default: TEXT_FONT }, // 03B Geist; Phase 02 Helvetica
-      labelFont: { type: "select", options: FONT_STACKS, default: GEIST_MONO },
+      headingFont: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: TEXT_FONT },
+      bodyFont: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: TEXT_FONT },
+      labelFont: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: GEIST_MONO },
       displaySize: [48, 32, 120, 1], // 64
       sectionHeadingSize: [28, 18, 72, 1], // 32
       bodySize: [16, 13, 24, 0.5], // 17
@@ -102,25 +102,12 @@ export function useAppearance() {
   )
 }
 
-export function useHeroControls() {
+/** Shared by current device figures. Keep the saved panel ID across upgrades. */
+export function useDeviceControls() {
   return useDialKit(
-    "Hero & Facts Panel",
+    "Device Screens",
     {
-      heroWidth: [8, 4, 10, 1],
-      factsPanelWidth: [4, 2, 8, 1],
-      columnGap: [24, 0, 96, 1],
-      titleSpacing: [16, 0, 80, 1],
       deviceHeight: [460, 280, 680, 1],
-      deviceGap: [24, 0, 80, 1],
-      imagePosition: {
-        type: "select",
-        options: [
-          { value: "left", label: "Hero left" },
-          { value: "right", label: "Hero right" },
-          { value: "top", label: "Hero above facts" },
-        ],
-        default: "left",
-      },
     },
     { id: "hero-facts", persist, defaultCollapsed: true },
   )
@@ -169,14 +156,16 @@ export function useTurningPointControls() {
       textMaxWidth: [410, 280, 540, 10],
       columnGap: [36, 24, 64, 1],
       changedWeight: [500, 400, 700, 100],
-      verticalSpacing: [56, 32, 120, 1],
+      rowSpacing: [56, 32, 120, 1],
+      expandedContentSpacing: [24, 8, 80, 1],
+      animationDuration: [220, 0, 400, 10],
       headToColumns: [24, 12, 56, 1],
     },
     { id: "turning-points", persist, defaultCollapsed: true },
   )
 }
 
-/** Section 01, Quiet Editorial (values carried over from the approved Proto D panel). */
+/** Section 01, Quiet Editorial · Current Build. */
 export function useFirstScreenControls() {
   return useDialKit(
     "First Screen",
@@ -223,7 +212,7 @@ export function useStickyNoteControls() {
       background: { type: "color", default: "#F3EAED", allowGradient: false },
       // Defaults stay Geist Mono 400 (Esther, 2026-12-17: she tunes the face in DialKit).
       // FigJam coding notes for reference: Roboto Mono Medium, 16px, 150%, -1.1% (in the select).
-      fontFamily: { type: "select", options: FONT_STACKS, default: GEIST_MONO },
+      fontFamily: { type: "select", options: import.meta.env.DEV ? FONT_STACKS : FONT_STACKS.slice(1), default: GEIST_MONO },
       fontSize: [12, 10, 16, 0.5],
       fontWeight: [400, 300, 700, 100],
       lineHeight: [1.5, 1.3, 1.8, 0.05],
@@ -325,4 +314,15 @@ export function useMotionControls() {
     },
     { id: "motion", persist, defaultCollapsed: true },
   )
+}
+
+export function useResearchBoardControls() {
+  return useDialKit("Horizontal Research Board", {
+    minimumNoteWidth: [240, 160, 480, 4],
+    sharedNoteHeight: [360, 200, 720, 8],
+    maximumPreferredNoteWidth: [520, 280, 800, 4],
+    internalPadding: [20, 12, 40, 1],
+    noteGap: [24, 8, 48, 1],
+    showScrollbar: true,
+  }, { id: "research-board", persist, defaultCollapsed: true })
 }

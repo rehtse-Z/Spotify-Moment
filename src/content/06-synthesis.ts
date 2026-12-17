@@ -109,7 +109,6 @@ export const synthesis = {
         text: "Not every listening act is the same. I think it would be nice for Spotify to offer some sort of resource where you can signal them, so they don’t frame everything as the same thing.",
         permissionCleared: true,
       },
-      openQuestion: "Is novelty set per person or per moment? We do not claim everyone wants discovery.",
       diagram: undefined as AssetId | undefined,
     },
     {
@@ -131,7 +130,6 @@ export const synthesis = {
         "Other participants described music others call sad as peaceful.",
       ],
       quote: undefined,
-      openQuestion: undefined,
       diagram: "dGenreFeeling" as AssetId,
     },
     {
@@ -152,7 +150,6 @@ export const synthesis = {
         "P02 multi-source shuffle without a new playlist",
       ],
       quote: undefined,
-      openQuestion: undefined,
       diagram: undefined as AssetId | undefined,
     },
   ],

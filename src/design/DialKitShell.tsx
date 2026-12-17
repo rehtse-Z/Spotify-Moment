@@ -1,5 +1,5 @@
 /**
- * DialKitShell · a light, dev-only wrapper around DialKit 3.0.1's own panel
+ * DialKitShell · a light editor wrapper around DialKit 3.0.1's own panel
  * (Esther, 2026-12-17). DialKit has no API for search, categories, accordion,
  * resizing or docking, so this adds them from outside, without touching
  * node_modules and without re-creating any control:
@@ -23,7 +23,7 @@ type Category = "All" | "Global" | "Sections" | "Components" | "Motion"
 const CATEGORIES: Category[] = ["All", "Global", "Sections", "Components", "Motion"]
 const GROUPS: Record<Exclude<Category, "All">, string[]> = {
   Global: ["Global Layout", "Typography", "Appearance"],
-  Sections: ["First Screen", "Hero & Facts Panel", "Project Overview", "Research Sections", "Research Questions", "Turning Points", "Design Response"],
+  Sections: ["First Screen", "Device Screens", "Project Overview", "Research Sections", "Research Questions", "Turning Points", "Design Response"],
   Components: ["Diagrams", "Sticky Notes", "Contribution Label", "Figure Divider", "Quote Typography", "Diagram Export"],
   Motion: ["Motion"],
 }
