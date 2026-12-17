@@ -113,10 +113,13 @@ function useGoTo(holdUntilScrollEnds: (id: string) => void) {
       // Sections carry scroll-margin-top for the fixed header.
       el.scrollIntoView({ behavior: reducedMotion() ? "instant" : "smooth", block: "start" })
       history.replaceState(null, "", `#${id}`)
-      // Keyboard and screen-reader users land in the section they chose.
-      const heading = el.querySelector<HTMLElement>("h2") ?? el
-      heading.setAttribute("tabindex", "-1")
-      heading.focus({ preventScroll: true })
+      // Keyboard and assistive technology activations transfer the reading focus.
+      if (e.detail === 0) {
+        const heading = el.querySelector<HTMLElement>("h2") ?? el
+        heading.setAttribute("tabindex", "-1")
+        heading.setAttribute("data-toc-destination", "")
+        heading.focus({ preventScroll: true })
+      }
     },
     [holdUntilScrollEnds],
   )
@@ -163,7 +166,6 @@ export function SectionToc({ sections, active, goTo }: TocProps) {
     "--toc-background-opacity": `${c.backgroundOpacity}%`,
     "--toc-blur": `${c.backdropBlur}px`,
     "--toc-noise-opacity": c.noiseOpacity / 100,
-    "--toc-divider-opacity": c.rightEdgeDividerOpacity / 100,
     "--toc-ms": `${c.durationMs}ms`,
   } as CSSProperties
 

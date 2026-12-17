@@ -24,7 +24,6 @@
 
 .toc::before {
   background: var(--toc-background);
-  border-inline-end: 1px solid rgb(0 0 0 / var(--toc-divider-opacity));
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
@@ -155,6 +154,9 @@
   opacity: 1;
   transform: none;
 }
+
+/* Only the static heading reached by keyboard navigation uses this rule. */
+[data-toc-destination]:focus { outline: none; }
 
 /* Header: identity left, Contents (small screens) and Reflection right. */
 .site-header__end { display: flex; align-items: center; gap: 1.6em; }

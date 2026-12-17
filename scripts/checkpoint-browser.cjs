@@ -141,8 +141,21 @@ async function go() {
           assert.equal(await nav.locator('a').count(), 9)
           await nav.locator('.toc__dot').first().hover()
           assert.equal(await nav.locator('.toc__label').last().evaluate(el => getComputedStyle(el).opacity), '1')
-          await nav.locator('a[href="#concept"]').click()
+          const conceptLink = nav.locator('a[href="#concept"]')
+          await conceptLink.click()
+          await page.waitForFunction(() => location.hash === '#concept')
+          assert.notEqual(await page.evaluate(() => document.activeElement?.closest('section')?.id), 'concept')
+          const material = await nav.evaluate(el => {
+            const style = getComputedStyle(el, '::before')
+            return [style.backdropFilter, style.borderRightWidth,
+                    Number(getComputedStyle(el, '::after').opacity), style.backgroundColor]
+          })
+          assert.deepEqual(material.slice(0, 3), ['blur(28px)', '0px', 0.015])
+          assert.match(material[3], /0\.45\)$/)
+          await conceptLink.focus()
+          await page.keyboard.press('Enter')
           await page.waitForFunction(() => document.activeElement?.closest('section')?.id === 'concept')
+          assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'none')
           assert.equal(await nav.locator('a[aria-current]').getAttribute('href'), '#concept')
           assert.deepEqual(await nav.locator('a[aria-current] .toc__dot').evaluate(el => {
             const style = getComputedStyle(el)
@@ -155,7 +168,8 @@ async function go() {
           await button.click()
           await page.locator('#contents-menu-list a[href="#concept"]').click()
           assert.equal(await button.getAttribute('aria-expanded'), 'false')
-          await page.waitForFunction(() => document.activeElement?.closest('section')?.id === 'concept')
+          await page.waitForFunction(() => location.hash === '#concept')
+          assert.notEqual(await page.evaluate(() => document.activeElement?.closest('section')?.id), 'concept')
         }
       }
       if (width === 390 && await page.locator('.collapsible-evidence').count()) {
