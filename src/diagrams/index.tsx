@@ -169,8 +169,16 @@ export const NATIVE_DIAGRAMS: Partial<Record<AssetId, NativeDiagram>> = {
             stages: [
               { nodes: [n("Songs"), n("Albums"), n("Playlists")] },
               { link: "arrow", nodes: [n("Listening Session", { body: "Flexible composition / immediate intention", emphasis: true })] },
-              { link: "arrow", nodes: [n("Temporary session", { body: "Listen and let it go" }), n("Saved session", { body: "Listen again later" })] },
-              { link: "dashed", nodes: [n("Influence my musical taste?")] },
+              // Taste contribution is an independent, optional choice from the session itself,
+              // not a step after saving (Esther, 2026-12-17): a dashed branch beside the other two.
+              {
+                link: "arrow",
+                nodes: [
+                  n("Temporary session", { body: "Listen and let it go" }),
+                  n("Saved session", { body: "Listen again later" }),
+                  { ...n("Influence my musical taste?"), branch: "dashed" as const },
+                ],
+              },
             ],
           },
         ]}

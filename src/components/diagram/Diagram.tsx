@@ -98,6 +98,8 @@ export interface NodeSpec {
   items?: string[]
   /** Emphasised node: ink rule instead of a grey one. */
   emphasis?: boolean
+  /** In a branching stage: reached by a dashed branch (an optional, independent choice). */
+  branch?: "dashed"
 }
 
 export interface NodeLayout {
@@ -326,12 +328,68 @@ export interface LinkSpec extends ConnectorStyle {
   /** Cross-axis position: level with the headings (first title line), or the
       middle of both blocks with label and line centred as one group. */
   cross?: "heading" | "middle"
-  /** One line from every source to every target (fan-in / fan-out). */
+  /** Several sources or targets: drawn as one orthogonal branch (fan-in / fan-out). */
   fan?: boolean
+  /** Per target of a fan: solid or dashed branch. */
+  variants?: ("solid" | "dashed")[]
+}
+
+/**
+ * A branching relationship, routed orthogonally (horizontal and vertical
+ * segments only, no diagonals, no curves). One vertical trunk sits at the
+ * centre of the whitespace between the sources' right edge and the targets'
+ * left edge. Fan-in: an unheaded stub from each source to the trunk, then one
+ * arrow to the target. Fan-out: one unheaded line from the source to the trunk,
+ * then an arrow to each target. Every end keeps the node gutter from its text.
+ */
+export function DiagramBranch({
+  sources,
+  targets,
+  p,
+  variants = [],
+}: {
+  /** Right edge and heading y of each source block. */
+  sources: { x: number; y: number }[]
+  /** Left edge and heading y of each target block. */
+  targets: { x: number; y: number }[]
+  p: DiagramParams
+  variants?: ("solid" | "dashed")[]
+}) {
+  const L = Math.max(...sources.map((s) => s.x))
+  const R = Math.min(...targets.map((t) => t.x))
+  const trunk = (L + R) / 2
+  const fanIn = sources.length > 1
+  const line = { strokeWidth: p.strokeWidth }
+  const seg = (x1: number, y1: number, x2: number, y2: number, dashed = false, key?: string | number) => (
+    <path key={key} className="d-path" d={`M${x1} ${y1} L${x2} ${y2}`} style={{ ...line, strokeDasharray: dashed ? "3 4" : undefined }} />
+  )
+  // Solid trunk spans every solid end; a dashed branch adds its own dashed run.
+  const solidYs = [
+    ...sources.map((s) => s.y),
+    ...targets.filter((_, j) => variants[j] !== "dashed").map((t) => t.y),
+  ]
+  return (
+    <g className="d-connector d-branch" data-orientation="horizontal">
+      {Math.max(...solidYs) > Math.min(...solidYs) && seg(trunk, Math.min(...solidYs), trunk, Math.max(...solidYs))}
+      {targets.map((t, j) => {
+        if (variants[j] !== "dashed") return null
+        const near = solidYs.reduce((a, b) => (Math.abs(b - t.y) < Math.abs(a - t.y) ? b : a))
+        return near !== t.y ? seg(trunk, near, trunk, t.y, true, `dt${j}`) : null
+      })}
+      {fanIn
+        ? sources.map((s, i) => seg(s.x + p.nodeGutter, s.y, trunk, s.y, false, `s${i}`))
+        : seg(L + p.nodeGutter, sources[0].y, trunk, sources[0].y)}
+      {fanIn ? (
+        <DArrow a={{ x: trunk, y: targets[0].y }} b={{ x: R - p.nodeGutter, y: targets[0].y }} p={p} />
+      ) : (
+        targets.map((t, j) => <DArrow key={`t${j}`} a={{ x: trunk, y: t.y }} b={{ x: t.x - p.nodeGutter, y: t.y }} p={p} dashed={variants[j] === "dashed"} />)
+      )}
+    </g>
+  )
 }
 
 type Box = { x: number; y: number; width: number; height: number }
-type Measured = { gap: [number, number]; at: number | [number, number] }[]
+type Measured = { gap: [number, number]; at: number | [number, number]; branch?: { sources: { x: number; y: number }[]; targets: { x: number; y: number }[] } }[]
 
 /**
  * Measures the rendered blocks and draws every connector. Must be a sibling
@@ -400,11 +458,13 @@ export function ConnectorLayer({ links, p }: { links: LinkSpec[]; p: DiagramPara
       }
       const fy = ids(l.from).map(headingY)
       const ty = ids(l.to).map(headingY)
-      // Fan: each line is centred in the whitespace between its own pair of blocks.
+      // Fan: one orthogonal branch, trunk centred in the shared whitespace.
       if (l.fan)
-        return F.flatMap((fb, i) =>
-          T.map((tb, j) => ({ gap: [fb.x + fb.width, tb.x] as [number, number], at: [fy[i], ty[j]] as [number, number] })),
-        )
+        return [{
+          gap,
+          at: ty[0],
+          branch: { sources: F.map((b, i) => ({ x: b.x + b.width, y: fy[i] })), targets: T.map((b, j) => ({ x: b.x, y: ty[j] })) },
+        }]
       return [{ gap, at: (fy[0] + ty[0]) / 2 }]
     })
     const round = (m: Measured[]) => JSON.stringify(m, (_, v) => (typeof v === "number" ? Math.round(v * 100) / 100 : v))
@@ -414,7 +474,9 @@ export function ConnectorLayer({ links, p }: { links: LinkSpec[]; p: DiagramPara
   return (
     <g ref={ref} className="d-connectors">
       {links.map((l, i) =>
-        (geo[i] ?? []).map((g, j) => (
+        (geo[i] ?? []).map((g, j) => g.branch ? (
+          <DiagramBranch key={`${i}-${j}`} sources={g.branch.sources} targets={g.branch.targets} p={p} variants={l.variants} />
+        ) : (
           <DiagramConnector
             key={`${i}-${j}`}
             gap={g.gap}
@@ -425,7 +487,7 @@ export function ConnectorLayer({ links, p }: { links: LinkSpec[]; p: DiagramPara
             bidirectional={l.bidirectional}
             label={l.label}
             labelBack={l.labelBack}
-            length={l.fan && l.orientation !== "vertical" ? "fill" : l.length}
+            length={l.length}
             centerGroup={l.cross === "middle"}
           />
         )),

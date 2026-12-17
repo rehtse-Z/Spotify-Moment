@@ -117,6 +117,7 @@ export function FlowDiagram({
         label: stage.label,
         labelBack: stage.labelBack,
         fan,
+        variants: fan ? stage.nodes.map((n) => (n.branch === "dashed" ? "dashed" : stage.link === "dashed" ? "dashed" : "solid")) : undefined,
         axis: mapping && !vertical ? "mapping" : undefined,
         // A labelled relationship between two blocks centres on both blocks
         // as one group; process arrows follow the DialKit alignment.

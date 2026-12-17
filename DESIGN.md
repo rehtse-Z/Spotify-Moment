@@ -162,3 +162,14 @@ Section 06 only. No tabs: Confirmed, Challenged and Surprised sit side by side i
 - Open questions: secondary gray, two columns on the first two findings tracks, so it carries less weight than findings and recommendations.
 - Design recommendations: a 2 x 2 grid with shared rows. D01-D04 are small gray mono labels; titles are 26px Regular, the largest type in the subsection.
 - Hierarchy comes from type, scale and space only: no cards, fills, shadows or extra rules. Columns stack below 900px (findings) and 640px (questions, recommendations).
+
+## Branching diagrams: orthogonal routing (Esther, 2026-12-17)
+
+The default for any stage with more than one source or target (`FlowDiagram` fan, drawn by `DiagramBranch` in `Diagram.tsx`).
+
+- Horizontal and vertical segments only: no diagonals, no curves, no boxes or borders.
+- One vertical trunk, centred in the whitespace between the sources' right edge and the targets' left edge.
+- Fan-in (Songs, Albums, Playlists): an unheaded stub from each source to the trunk, then one arrow into the target. Fan-out (Listening Session): one unheaded line to the trunk, then an arrow to each target. Arrowheads only where a line arrives.
+- Every end keeps `nodeGutter` from its text; stroke and arrowhead come from the Diagrams DialKit panel, so routing follows those controls. Paths stay plain SVG `<path>` elements, editable after export.
+- An optional, independent outcome is a dashed branch of the same trunk (`branch: "dashed"` on the node), not a step after another outcome. Listening Session: taste contribution is a dashed branch beside Temporary and Saved.
+- Narrow screens stack the stages with one vertical arrow between them, as before.
