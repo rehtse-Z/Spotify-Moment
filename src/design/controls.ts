@@ -14,12 +14,15 @@ import { useDialKit } from "dialkit"
 export const editorEnabled = import.meta.env.DEV || import.meta.env.MODE === "dialkit"
 const persist = editorEnabled
 
+const INTER_TIGHT = '"Inter Tight", "Geist Variable", Geist, system-ui, sans-serif'
+const ROBOTO_MONO = '"Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace'
 const GEIST = '"Geist Variable", Geist, system-ui, sans-serif'
 const GEIST_MONO = '"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace'
 const PHONIC = import.meta.env.DEV ? `"Phonic Local", ${GEIST}` : undefined
 
 const FONT_STACKS = [
   ...(PHONIC ? [{ value: PHONIC, label: "Phonic Trial (local, dev)" }] : []),
+  { value: INTER_TIGHT, label: "Inter Tight" },
   { value: GEIST, label: "Geist" },
   { value: '"Helvetica Neue", Helvetica, Arial, sans-serif', label: "Helvetica" },
   { value: "Arial, Helvetica, sans-serif", label: "Arial" },
@@ -30,11 +33,9 @@ const FONT_STACKS = [
   // Sticky-note face, from the original DES 481 FigJam coding notes (Roboto Mono Medium,
   // SIL OFL 1.1, bundled via @fontsource/roboto-mono). Kept above Geist Mono so
   // GEIST_MONO stays the last entry.
-  { value: '"Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace', label: "Roboto Mono (FigJam original)" },
+  { value: ROBOTO_MONO, label: "Roboto Mono (FigJam original)" },
   { value: GEIST_MONO, label: "Geist Mono" },
 ]
-
-const TEXT_FONT = PHONIC ?? GEIST
 
 export function useGlobalLayout() {
   return useDialKit(
@@ -62,10 +63,10 @@ export function useTypography() {
   return useDialKit(
     "Typography",
     {
-      // Phase 03B (Quiet Editorial): Geist for text, a compact scale.
-      headingFont: { type: "select", options: FONT_STACKS, default: TEXT_FONT },
-      bodyFont: { type: "select", options: FONT_STACKS, default: TEXT_FONT },
-      labelFont: { type: "select", options: FONT_STACKS, default: GEIST_MONO },
+      // Quiet Editorial preview: Inter Tight for headings and body; Roboto Mono for metadata.
+      headingFont: { type: "select", options: FONT_STACKS, default: INTER_TIGHT },
+      bodyFont: { type: "select", options: FONT_STACKS, default: INTER_TIGHT },
+      labelFont: { type: "select", options: FONT_STACKS, default: ROBOTO_MONO },
       // Semantic type roles (Esther, 2026-12-17, layout audit). One size per role;
       // line height and tracking follow the role in global.css ("Type roles").
       displaySize: [48, 32, 120, 1], // H1 only

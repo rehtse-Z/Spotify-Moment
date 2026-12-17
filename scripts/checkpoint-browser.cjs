@@ -53,6 +53,33 @@ async function check(page, width, mobile) {
   assert.equal(result.overflow, false, `Page overflow at ${width}px`)
 }
 
+async function checkPreviewFonts(page) {
+  const session = await page.context().newCDPSession(page)
+  try {
+    await session.send('DOM.enable')
+    await session.send('CSS.enable')
+    const {root} = await session.send('DOM.getDocument')
+    for (const [selector, family, face, weight] of [
+      ['#overview-title > span:last-child', 'Inter Tight', 'Medium', '500'],
+      ['.participant__body', 'Inter Tight', 'Regular', '400'],
+      ['.participant__id', 'Roboto Mono', 'Regular', '400'],
+      ['.toc .toc__number', 'Roboto Mono', 'Regular', '400'],
+    ]) {
+      const target = page.locator(selector).first()
+      if (!(await target.isVisible())) continue
+      const computedWeight = await target.evaluate(el => getComputedStyle(el).fontWeight)
+      assert.equal(computedWeight, weight, selector)
+      const {nodeId} = await session.send('DOM.querySelector', {nodeId:root.nodeId, selector})
+      const {fonts} = await session.send('CSS.getPlatformFontsForNode', {nodeId})
+      assert.ok(fonts.length && fonts.every(font => font.isCustomFont && font.familyName.startsWith(family)),
+        selector + ': ' + JSON.stringify(fonts))
+      assert.ok(fonts.some(font => font.postScriptName.toLowerCase().endsWith(face.toLowerCase())), selector)
+    }
+  } finally {
+    await session.detach()
+  }
+}
+
 async function checkResearchNoteFonts(page, legacySettings) {
   const toggles = page.locator('.collapsible-evidence__toggle')
   await toggles.first().click()
@@ -508,6 +535,7 @@ async function go() {
           }
         }
       }
+      if (width === 1440 || width === 390) await checkPreviewFonts(page)
       if (width === 1440) await checkResearchNoteFonts(page, legacySettings)
       if (width === 1440 && editor) await page.locator('.dk-shell__search').waitFor({ state: 'attached' })
       if (width === 1440 && !editor) assert.equal(await page.locator('.dk-shell__search').count(), 0)

@@ -9,6 +9,8 @@ import { createContext, lazy, Suspense, useContext, useLayoutEffect, type ReactN
 import { DialRoot } from "dialkit"
 import "dialkit/styles.css"
 import { exportDiagrams } from "../components/diagram/Diagram"
+import "@fontsource/inter-tight/400.css"
+import "@fontsource/inter-tight/500.css"
 import "@fontsource-variable/geist"
 import "@fontsource/geist-mono/400.css"
 import "@fontsource/geist-mono/500.css"

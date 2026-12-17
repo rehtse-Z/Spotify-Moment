@@ -55,7 +55,7 @@ measure is a span of it, never a pixel offset (`--grid-col`, `--measure`, `--ed-
 
 DialKit Global Layout: readingSpan, twoColumnSpan, twoColumnBreakpoint (stack below 900px).
 
-**Type roles.** Phonic stays the text face. One token per semantic level (DialKit Typography);
+**Type roles.** Inter Tight 400/500 is the primary sans-serif for this preview. One token per semantic level (DialKit Typography);
 line height and tracking belong to the role (`--lh-*`, `--ls-*` in global.css).
 
 | Role | Size / line height | Used by |
@@ -68,7 +68,7 @@ line height and tracking belong to the role (`--lh-*`, `--ls-*` in global.css).
 | lead | 18 / 1.55 | lead paragraphs |
 | body | 16 / 1.6 | all running text, Turning Points included |
 | caption | 12 / 1.45, gray | captions |
-| label | Geist Mono 11, uppercase | labels, section numbers, metadata |
+| label | Roboto Mono 11, uppercase | labels, section numbers, metadata |
 
 Content headings are Medium 500; no 700. Below 720px: display 34, section 28, statement 24,
 finding 20, so phones keep five levels. Section 01 keeps its approved subtitle and metadata block.
@@ -100,10 +100,11 @@ Secondary descriptions and captions stay gray.
 
 ## Typefaces
 
-- Text: Phonic Trial for local evaluation only (installed fonts via `local()`,
-  dev builds only). Production falls back to Geist until a Phonic webfont
-  licence is confirmed. Never bundle, convert or commit the trial files.
-- Labels, metadata, section numbers, contribution labels: Geist Mono.
+- Headings and body: self-hosted Inter Tight 400/500, under SIL OFL 1.1.
+  This is the SF Compact-style preview. No Apple font binary is included.
+  Geist stays available for existing DialKit settings. Phonic Trial is available
+  only for local evaluation and is excluded from hosted builds.
+- Labels, metadata, section numbers and contribution labels default to Roboto Mono.
 - Reconstructed sticky notes and coding notes (all of them): Roboto Mono, 12px, line height 1.5,
   -0.011em, 20px padding, #F3EAED, matching the original FigJam coding notes. Roboto Mono is
   SIL OFL 1.1. Notes use real 400, 500, and 600 faces bundled from Fontsource.

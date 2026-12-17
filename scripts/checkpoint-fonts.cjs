@@ -8,6 +8,7 @@ const woff = /\.woff2?$/i
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex')
 const allowed = new Map()
 for (const [name, packageName] of [
+  ['inter-tight', '@fontsource/inter-tight'],
   ['geist', '@fontsource-variable/geist'],
   ['geist-mono', '@fontsource/geist-mono'],
   ['roboto-mono', '@fontsource/roboto-mono'],
@@ -30,5 +31,5 @@ for (const file of readdirSync(output, {recursive:true})) {
     assert.doesNotMatch(readFileSync(path, 'utf8'), /Phonic (?:Local|Trial)/i, file)
   }
 }
-assert.deepEqual([...found].sort(), ['geist', 'geist-mono', 'roboto-mono'])
-console.log(output + ' contains only the three approved Fontsource families and their license notices')
+assert.deepEqual([...found].sort(), ['geist', 'geist-mono', 'inter-tight', 'roboto-mono'])
+console.log(output + ' contains only the approved Fontsource families and their license notices')
