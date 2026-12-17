@@ -1,3 +1,4 @@
+import "../../styles/participant-matrix.css"
 import { ResearchDiagram } from "../../diagrams"
 import { fieldwork as c } from "../../content"
 import { useLayout } from "../../design/DesignProvider"
@@ -58,25 +59,25 @@ export function Fieldwork() {
         </Grid>
       )}
 
-      <div className="block" id="participants">
+      <div className="block participant-introduction" id="participants">
         <Grid>
           <Col span={textCols}>
             <CopyBlock block={c.participantIntro} />
           </Col>
         </Grid>
-        <ul className="participants">
-          {c.participants.map((p) => (
-            <li key={p.id} className="participant">
-              <div className="label-row">
+        <figure className="participant-matrix">
+          <ul className="participants" role="list">
+            {c.participants.map((p) => (
+              <li key={p.id} className="participant">
                 <span className="participant__id">{p.id}</span>
-              </div>
-              <h4 className="participant__title">{p.title}</h4>
-              <p>{p.body}</p>
-              {p.verify && <Verify>{p.verify}</Verify>}
-            </li>
-          ))}
-        </ul>
-        <p className="caption">P01–P06 are anonymized display aliases for the six participants I interviewed. Participant observation · My individual work.</p>
+                <h4 className="participant__title">{p.title}</h4>
+                <p className="participant__body">{p.body}</p>
+                {p.verify && <Verify>{p.verify}</Verify>}
+              </li>
+            ))}
+          </ul>
+          <figcaption className="caption">P01–P06 are anonymized display aliases for the six participants I interviewed. Participant observation · My individual work.</figcaption>
+        </figure>
       </div>
 
       <Grid className="block">

@@ -213,6 +213,56 @@ async function go() {
         })
         assert.deepEqual(badAssets, [], 'Portfolio image loading')
       }
+      const matrix = page.locator('.participant-matrix')
+      if (await matrix.count()) {
+        const table = await matrix.evaluate(el => {
+          const list = el.querySelector('.participants')
+          const style = getComputedStyle(list)
+          const caption = el.querySelector('figcaption')
+          const first = list.querySelector('li')
+          const id = getComputedStyle(first.querySelector('.participant__id'))
+          const title = getComputedStyle(first.querySelector('h4'))
+          const body = getComputedStyle(first.querySelector('p'))
+          const cells = [...list.children].map(cell => {
+            const box = cell.getBoundingClientRect()
+            const alias = cell.querySelector('.participant__id')
+            return { alias: alias.textContent, x: box.left, y: box.top, width: box.width,
+              height: box.height, padding: getComputedStyle(cell).paddingTop,
+              inset: alias.getBoundingClientRect().top - box.top,
+              background: getComputedStyle(cell).backgroundColor,
+              border: getComputedStyle(cell).borderTopWidth }
+          })
+          return {
+            cells,
+            columns: style.gridTemplateColumns.split(' ').length,
+            border: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
+            gap: style.gap,
+            colors: [style.borderTopColor, style.backgroundColor],
+            typography: [id.fontFamily, id.fontSize, id.fontWeight, title.fontSize, title.fontWeight, body.fontSize, body.fontWeight],
+            lineHeight: parseFloat(body.lineHeight) / parseFloat(body.fontSize),
+            precedingGap: el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom,
+            attribution: caption.textContent,
+            captionBelow: caption.getBoundingClientRect().top > list.getBoundingClientRect().bottom,
+          }
+        })
+        const columns = width >= 1280 ? 3 : width >= 768 ? 2 : 1
+        assert.equal(table.columns, columns)
+        assert.deepEqual(table.cells.map(cell => cell.alias), ['P01','P02','P03','P04','P05','P06'])
+        assert.deepEqual(table.border, ['1px','1px','1px','1px'])
+        assert.equal(table.gap, '1px')
+        assert.deepEqual(table.colors, ['rgb(230, 213, 220)', 'rgb(230, 213, 220)'])
+        assert.ok(table.cells.every((cell, i) => cell.background === 'rgb(255, 255, 255)' &&
+          cell.border === '0px' && cell.padding === '28px' && Math.abs(cell.inset - 28) < 0.1 &&
+          Math.abs(cell.width - table.cells[0].width) < 0.1 &&
+          Math.abs(cell.y - table.cells[Math.floor(i / columns) * columns].y) < 0.1 &&
+          Math.abs(cell.height - table.cells[Math.floor(i / columns) * columns].height) < 0.1))
+        assert.match(table.typography[0], /Roboto Mono/)
+        assert.deepEqual(table.typography.slice(1), ['12px','400','17px','500','14.5px','400'])
+        assert.ok(Math.abs(table.lineHeight - 1.55) < 0.01)
+        assert.equal(table.precedingGap, 44)
+        assert.equal(table.captionBelow, true)
+        assert.match(table.attribution, /Participant observation · My individual work/)
+      }
       const evolution = page.locator('.concept-evolution')
       if (await evolution.count()) {
         await evolution.locator('.d-connector').nth(2).waitFor({state:'attached'})

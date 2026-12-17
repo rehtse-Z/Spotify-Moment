@@ -230,6 +230,10 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       "--turning-point-gap": px(r.turningPointSpacing),
       "--evidence-gap": px(r.evidenceBlockSpacing),
       "--diagram-max-width": px(r.diagramMaxWidth),
+      "--participant-cell-padding": px(r.participantMatrix.cellPadding),
+      "--participant-title-size": px(r.participantMatrix.titleSize),
+      "--participant-body-size": px(r.participantMatrix.bodySize),
+      "--participant-divider-color": r.participantMatrix.dividerColor,
       // Design response
       "--prototype-screen-height": px(devices.deviceHeight * 0.9 * d.prototypeScale),
       "--prototype-to-text-gap": px(d.prototypeToTextGap),

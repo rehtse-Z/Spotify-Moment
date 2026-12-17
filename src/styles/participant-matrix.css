@@ -1,0 +1,65 @@
+.participant-introduction {
+  container: participant-introduction / inline-size;
+}
+
+.participant-matrix {
+  margin: 44px 0 0;
+}
+
+.participant-matrix .participants {
+  --participant-rule: 1px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--participant-rule);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--participant-rule) solid var(--participant-divider-color);
+  background: var(--participant-divider-color);
+}
+
+.participant-matrix .participant {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-tight);
+  padding: var(--participant-cell-padding);
+  background: #fff;
+}
+
+.participant-matrix .participant__id {
+  color: var(--color-text-secondary);
+  font: 400 12px / 1.3 "Roboto Mono", ui-monospace, monospace;
+  font-synthesis: none;
+}
+
+.participant-matrix .participant__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--participant-title-size);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.participant-matrix .participant__body {
+  margin: 0;
+  font-size: var(--participant-body-size);
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.participant-matrix > figcaption {
+  margin-block-start: var(--space-heading);
+}
+
+@container participant-introduction (max-width: 940px) {
+  .participant-matrix .participants {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container participant-introduction (max-width: 540px) {
+  .participant-matrix .participants {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

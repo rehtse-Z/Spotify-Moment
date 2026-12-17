@@ -356,6 +356,12 @@ export function useResearchControls() {
       turningPointSpacing: [24, 0, 96, 1],
       evidenceBlockSpacing: [24, 0, 96, 1],
       diagramMaxWidth: [1000, 480, 1440, 10],
+      participantMatrix: {
+        cellPadding: [28, 24, 32, 1],
+        titleSize: [17, 16, 18, 0.5],
+        bodySize: [14.5, 14, 15, 0.5],
+        dividerColor: { type: "color", default: "#E6D5DC", allowGradient: false },
+      },
     },
     { id: "research-sections", persist, defaultCollapsed: true },
   )

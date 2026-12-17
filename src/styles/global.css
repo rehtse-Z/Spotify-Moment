@@ -833,29 +833,6 @@ ul.plain li::before {
   color: var(--color-text-secondary);
 }
 
-.participants {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--grid-gutter);
-  margin-block: var(--space-block) var(--space-heading);
-}
-.participant {
-  /* rule removed 2026-12-17: whitespace carries structure (DESIGN.md) */
-  padding-top: 0.7em;
-}
-.participant__id {
-  font-family: var(--font-label);
-  font-size: var(--size-label);
-  color: var(--color-accent-text);
-}
-.participant__title {
-  font-family: var(--font-heading);
-  font-size: var(--t-heading);
-  line-height: var(--lh-heading);
-  margin-block: var(--space-tight);
-}
-
 /* ── 06 Synthesis ─────────────────────────────────────────────── */
 
 .pipeline {
@@ -1446,9 +1423,6 @@ ul.plain li::before {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .participants {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .moody__grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -1477,7 +1451,6 @@ ul.plain li::before {
 
 
 
-  .participants,
   .moody__grid,
   .library-groups {
     grid-template-columns: 1fr;
@@ -1988,7 +1961,6 @@ ul.plain li::before {
    screenshots), focus rings and hover states. */
 .indexed__id,
 .stage__num,
-.participant__id,
 .code__id { color: var(--color-text-secondary); }
 .implication,
 .contribution { border-left-color: var(--color-text); }
@@ -2002,7 +1974,7 @@ ul.plain li::before {
 
 /* Bold: one weight below the old bold for in-copy headings (500 not 700). */
 strong, b { font-weight: 600; }
-.participant__title, .indexed dt, .touchpoint__name, .theme .key-finding { font-weight: 500; }
+.indexed dt, .touchpoint__name, .theme .key-finding { font-weight: 500; }
 
 
 /* Native diagrams (diagrams/index.tsx) */
