@@ -4,43 +4,78 @@
    absolutely positioned, so the main content never moves. Values come from the
    DialKit "Table of Contents" panel as --toc-* custom properties. */
 
+/* The surface owns the viewport layer. The scroll area owns navigation only. */
 .toc {
   position: fixed;
-  left: var(--toc-x);
-  top: 50%;
-  transform: translateY(-50%);
+  inset: 0 auto 0 0;
+  width: var(--toc-width);
   z-index: 30;
-  padding: 12px 12px 12px 8px;
-  margin-left: -8px;
-  /* Collapsed, only the dots take the pointer: the hidden labels never block
-     clicks or text selection in the content beside them. */
   pointer-events: none;
 }
-/* --toc-spacing is centre to centre. */
-.toc__list { position: relative; width: max-content; list-style: none; margin: 0; padding: 0; display: grid; row-gap: calc(var(--toc-spacing) - var(--toc-dot)); }
-/* One page-coloured backdrop behind the open list (no border, no shadow), so the
-   labels read cleanly over the text without boxing each one. */
-.toc__list::before {
+
+.toc::before,
+.toc::after {
   content: "";
   position: absolute;
-  inset: -12px -20px -12px -8px;
-  z-index: -1;
-  background: var(--color-bg);
+  inset: 0;
   opacity: 0;
   transition: opacity var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1);
 }
-.toc__item a {
+
+.toc::before {
+  background: var(--toc-background);
+  border-inline-end: 1px solid rgb(0 0 0 / var(--toc-divider-opacity));
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .toc::before {
+    background: color-mix(in srgb, var(--toc-background) var(--toc-background-opacity), transparent);
+    -webkit-backdrop-filter: blur(var(--toc-blur));
+    backdrop-filter: blur(var(--toc-blur));
+  }
+}
+
+.toc::after {
+  /* A small repeatable monochrome grain, with no external asset. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+}
+
+.toc__body {
+  position: absolute;
+  inset: 0;
   display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  padding: 20px 20px 20px var(--toc-x);
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.toc__group {
+  flex: none;
+  margin-block: auto;
+}
+
+.toc__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc__item a {
+  display: grid;
+  grid-template-columns: var(--toc-dot) minmax(0, 1fr);
   align-items: center;
   gap: var(--toc-label-gap);
-  height: var(--toc-dot);
+  min-height: max(var(--toc-row-height), var(--toc-spacing));
   text-decoration: none;
   color: var(--color-text-secondary);
-  outline-offset: 4px;
+  outline-offset: -2px;
   pointer-events: none;
 }
+
 .toc__dot {
-  flex: none;
   width: var(--toc-dot);
   height: var(--toc-dot);
   border-radius: 50%;
@@ -49,52 +84,43 @@
   position: relative;
   pointer-events: auto;
 }
-/* Hit area: the full row pitch, so moving between dots never drops the hover. */
+
 .toc__dot::after {
   content: "";
   position: absolute;
-  inset: calc((var(--toc-dot) - var(--toc-spacing)) / 2) -10px;
+  inset: calc((var(--toc-dot) - max(var(--toc-row-height), var(--toc-spacing))) / 2) -10px;
 }
+
 .toc__item.is-active .toc__dot {
   background: var(--toc-active);
   outline: 1px solid #947982;
   outline-offset: 1px;
 }
+
 .toc__label {
-  font-family: var(--font-body);
-  font-size: var(--toc-label-size);
-  font-weight: 400;
-  line-height: 1;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateX(-6px);
-  pointer-events: none;
-  /* Ease-out on reveal; transitions retarget mid-flight, so it is interruptible. */
-  transition: opacity var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1), transform var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1), color var(--toc-ms) ease;
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--toc-number-gap);
+  font: 400 var(--toc-label-size) / 1.35 var(--font-body);
 }
-.toc__item.is-active .toc__label { color: var(--color-text); font-weight: 500; }
-.toc__item a:hover .toc__label { color: var(--color-text); }
-/* Keyboard focus opens it; a mouse click does not hold it open after leaving. */
-.toc:hover .toc__label,
-.toc:has(:focus-visible) .toc__label,
-.toc.is-pinned .toc__label {
-  opacity: 1;
-  transform: none;
+
+.toc__number {
+  font: 400 var(--size-label) / 1 var(--font-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
 }
-.toc:hover :is(.toc__list, .toc__item a, .toc__pin),
-.toc:has(:focus-visible) :is(.toc__list, .toc__item a, .toc__pin),
-.toc.is-pinned :is(.toc__list, .toc__item a, .toc__pin) { pointer-events: auto; }
-.toc:hover .toc__list::before,
-.toc:has(:focus-visible) .toc__list::before,
-.toc.is-pinned .toc__list::before { opacity: 1; }
-/* Out of flow, so the dots alone are centred in the viewport. */
+
+.toc__item.is-active .toc__name,
+.toc__item a:hover .toc__name {
+  color: var(--color-text);
+}
+
 .toc__pin {
-  position: absolute;
-  left: 8px;
-  top: calc(100% - 12px + var(--toc-spacing) - var(--toc-dot));
-  white-space: nowrap;
-  padding: 4px 6px 4px 0;
-  font: inherit;
+  display: block;
+  min-height: 28px;
+  margin: 36px 0 0 calc(var(--toc-dot) + var(--toc-label-gap));
+  padding: 0;
   font-family: var(--font-label);
   font-size: var(--size-label);
   letter-spacing: var(--tracking-label);
@@ -103,15 +129,32 @@
   background: none;
   border: 0;
   cursor: pointer;
-  opacity: 0;
-  transform: translateX(-6px);
-  pointer-events: none;
-  transition: opacity var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1), transform var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1);
 }
+
 .toc__pin:hover { color: var(--color-text); }
-.toc:hover .toc__pin,
-.toc:has(:focus-visible) .toc__pin,
-.toc.is-pinned .toc__pin { opacity: 1; transform: none; }
+
+.toc__label,
+.toc__pin {
+  opacity: 0;
+  transform: translateX(-4px);
+  pointer-events: none;
+  transition: opacity var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1),
+    transform var(--toc-ms) cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Hover, visible keyboard focus, and pinning share the same open state. */
+.toc:is(:hover, :has(:focus-visible), .is-pinned)::before { opacity: 1; }
+.toc:is(:hover, :has(:focus-visible), .is-pinned)::after { opacity: var(--toc-noise-opacity); }
+.toc:is(:hover, :has(:focus-visible), .is-pinned) :is(.toc__body, .toc__item a, .toc__pin) {
+  pointer-events: auto;
+}
+.toc:is(:hover, :has(:focus-visible), .is-pinned) .toc__body {
+  scrollbar-color: #b8b3b0 transparent;
+}
+.toc:is(:hover, :has(:focus-visible), .is-pinned) :is(.toc__label, .toc__pin) {
+  opacity: 1;
+  transform: none;
+}
 
 /* Header: identity left, Contents (small screens) and Reflection right. */
 .site-header__end { display: flex; align-items: center; gap: 1.6em; }
@@ -166,7 +209,7 @@
   .contents-menu__list { padding-inline: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .toc__label, .toc__pin, .toc__dot, .toc__list::before { transition: none; }
+  .toc__label, .toc__pin, .toc__dot, .toc::before, .toc::after { transition: none; }
   .toc__label, .toc__pin { transform: none; }
 }
 

@@ -156,29 +156,42 @@ export function SectionToc({ sections, active, goTo }: TocProps) {
     "--toc-inactive": c.inactiveColor,
     "--toc-label-size": `${c.labelSize}px`,
     "--toc-label-gap": `${c.labelSpacing}px`,
+    "--toc-row-height": `${c.rowHeight}px`,
+    "--toc-number-gap": `${c.numberToLabelGap}px`,
+    "--toc-width": `${c.sidebarWidth}px`,
+    "--toc-background": c.backgroundColor,
+    "--toc-background-opacity": `${c.backgroundOpacity}%`,
+    "--toc-blur": `${c.backdropBlur}px`,
+    "--toc-noise-opacity": c.noiseOpacity / 100,
+    "--toc-divider-opacity": c.rightEdgeDividerOpacity / 100,
     "--toc-ms": `${c.durationMs}ms`,
   } as CSSProperties
 
   return (
     <nav className={`toc${pinned ? " is-pinned" : ""}`} aria-label="Contents" style={style}>
-      <ol className="toc__list">
-        {sections.map((s) => {
-          const current = s.id === active
-          return (
-            <li key={s.id} className={`toc__item${current ? " is-active" : ""}`}>
-              <a href={`#${s.id}`} aria-current={current ? "location" : undefined} onClick={(e) => goTo(e, s.id)}>
-                <span className="toc__dot" aria-hidden="true" />
-                <span className="toc__label">
-                  {s.number} — {s.title}
-                </span>
-              </a>
-            </li>
-          )
-        })}
-      </ol>
-      <button type="button" className="toc__pin" aria-pressed={pinned} onClick={() => setPinned((v) => !v)}>
-        {pinned ? "Unpin contents" : "Pin contents"}
-      </button>
+      <div className="toc__body">
+        <div className="toc__group">
+          <ol className="toc__list">
+            {sections.map((s) => {
+              const current = s.id === active
+              return (
+                <li key={s.id} className={`toc__item${current ? " is-active" : ""}`}>
+                  <a href={`#${s.id}`} aria-current={current ? "location" : undefined} onClick={(e) => goTo(e, s.id)}>
+                    <span className="toc__dot" aria-hidden="true" />
+                    <span className="toc__label">
+                      <span className="toc__number">{s.number}</span>
+                      <span className="toc__name">{s.title}</span>
+                    </span>
+                  </a>
+                </li>
+              )
+            })}
+          </ol>
+          <button type="button" className="toc__pin" aria-pressed={pinned} onClick={() => setPinned((v) => !v)}>
+            {pinned ? "Unpin contents" : "Pin contents"}
+          </button>
+        </div>
+      </div>
     </nav>
   )
 }
