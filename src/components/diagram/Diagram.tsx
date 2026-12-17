@@ -265,12 +265,14 @@ export function DiagramConnector({
   const fs = p.labelSize + 1
   const off = bidirectional ? Math.max(3, p.arrowheadSize * 0.7) : 0
   const vertical = orientation === "vertical"
+  // Labels clear the whole line envelope, arrowheads included (text never touches a path).
+  const env = off + p.arrowheadSize * 0.6 + p.strokeWidth
 
   // Cross-axis extent of the group, for centring label + line together.
   let shift = 0
   if (centerGroup && !vertical) {
-    const top = label ? -off - p.labelSpacing - fs : -off - p.arrowheadSize * 0.5
-    const bottom = labelBack ? off + p.labelSpacing + fs : off + p.arrowheadSize * 0.5
+    const top = label ? -env - p.labelSpacing - fs : -off - p.arrowheadSize * 0.5
+    const bottom = labelBack ? env + p.labelSpacing + fs : off + p.arrowheadSize * 0.5
     shift = -(top + bottom) / 2
   }
   const pt = (m: number, c: number): Pt => (vertical ? { x: c, y: m } : { x: m, y: c })
@@ -303,12 +305,12 @@ export function DiagramConnector({
       ) : (
         <>
           {label && (
-            <text className="d-arrow-label" x={center} y={mid - off - p.labelSpacing - fs * 0.22} textAnchor="middle" style={{ fontSize: fs }}>
+            <text className="d-arrow-label" x={center} y={mid - env - p.labelSpacing - fs * 0.22} textAnchor="middle" style={{ fontSize: fs }}>
               {label}
             </text>
           )}
           {labelBack && (
-            <text className="d-arrow-label" x={center} y={mid + off + p.labelSpacing + fs * 0.78} textAnchor="middle" style={{ fontSize: fs }}>
+            <text className="d-arrow-label" x={center} y={mid + env + p.labelSpacing + fs * 0.78} textAnchor="middle" style={{ fontSize: fs }}>
               {labelBack}
             </text>
           )}
@@ -317,6 +319,15 @@ export function DiagramConnector({
     </g>
   )
 }
+
+/**
+ * Text-to-path collision rule (Esther, 2026-12-17; DESIGN.md "Text never touches a
+ * path"): in every reconstructed diagram, text bounds keep at least this much space
+ * from any outline they sit inside or beside. Connectors keep `nodeGutter` from text.
+ */
+export const TEXT_CLEARANCE = 20
+/** Floor when a narrow viewport leaves no room at TEXT_CLEARANCE. */
+export const MIN_CLEARANCE = 16
 
 export interface LinkSpec extends ConnectorStyle {
   /** `data-block` ids of the source block(s) and target block(s). */

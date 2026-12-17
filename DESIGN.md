@@ -218,3 +218,13 @@ The default for any stage with more than one source or target (`FlowDiagram` fan
 - Every end keeps `nodeGutter` from its text; stroke and arrowhead come from the Diagrams DialKit panel, so routing follows those controls. Paths stay plain SVG `<path>` elements, editable after export.
 - An optional, independent outcome is a dashed branch of the same trunk (`branch: "dashed"` on the node), not a step after another outcome. Listening Session: taste contribution is a dashed branch beside Temporary and Saved.
 - Narrow screens stack the stages with one vertical arrow between them, as before.
+
+## Text never touches a path (Esther, 2026-12-17)
+
+Applies to every reconstructed SVG diagram (shared rule in `components/diagram`).
+
+- Text bounds keep `TEXT_CLEARANCE` (20px) from any outline they sit inside or beside, such as circles and fields. `MIN_CLEARANCE` (16px) is the floor, used only when a narrow screen leaves no room at 20.
+- Connector labels clear the line's whole envelope, arrowheads included, by `labelSpacing`; connector ends stop `nodeGutter` from text.
+- Placement is computed from rendered bounds (`getBBox`), never fixed offsets, and is recomputed after web fonts load, on resize and when DialKit diagram values change.
+- Aesthetic Sensibility (Section 09): each label sits as high as it can in its own field while clearing every circle. "What I already know" is centred in the innermost circle and wraps to more lines only when one line would come too close. If the middle field cannot hold "Aesthetic sensibility" and its description, the description wraps wider, then the clearance drops to 16, and on the narrowest screens the description moves just below the circles.
+- Check: `collide` audit in the review scripts (minimum distance from every text box to every stroked path, at 1440, 1024, 768 and 390).
